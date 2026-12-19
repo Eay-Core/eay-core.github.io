@@ -27,12 +27,24 @@ test('in-page anchors point at sections that exist', () => {
   }
 });
 
-test('private eay-core is not linked and has no install that would 404', () => {
-  assert.ok(!html.includes('github.com/Eay-Core/eay-core"'), 'links to private repo');
+test('mentions all 8 existing EAY products and public eay-core repo', () => {
+  for (const name of [
+    'eay-core',
+    'eay-workspace',
+    'eay-code',
+    'eay-battle',
+    'eayui',
+    'eay-sweep',
+    'eay-engine-scraper',
+    'eay-scrapy',
+  ]) {
+    assert.ok(html.includes(name), `missing product ${name}`);
+  }
+  assert.ok(html.includes('workspace-chat-dark.png'), 'missing real workspace screenshot in product detail');
 });
 
-test('renders all three theme modes and interactive failover controls', () => {
-  assert.ok(html.includes('data-theme="ascii"'), 'missing default ascii theme attribute');
+test('renders default dark theme and interactive failover controls', () => {
+  assert.ok(html.includes('data-theme="dark"'), 'missing default dark theme attribute');
   assert.ok(html.includes('Simulate 429'), 'missing interactive failover button');
   assert.ok(html.includes('Visual theme'), 'missing theme switcher radiogroup');
   assert.ok(!html.includes('href="https://discord.gg/"'), 'empty placeholder discord invite link');
