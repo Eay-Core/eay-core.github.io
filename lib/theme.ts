@@ -1,26 +1,26 @@
-export type SiteTheme = 'ascii' | 'dark' | 'light';
+export type SiteTheme = 'dark' | 'light' | 'ascii';
 
 export const THEME_STORAGE_KEY = 'eay-site-theme';
-export const DEFAULT_THEME: SiteTheme = 'ascii';
+export const DEFAULT_THEME: SiteTheme = 'dark';
 
 export const THEMES: { id: SiteTheme; label: string; short: string; description: string }[] = [
   {
-    id: 'ascii',
-    label: 'ASCII',
-    short: 'ASCII',
-    description: 'Interactive terminal art with monospace grid and warm phosphor accents',
-  },
-  {
     id: 'dark',
-    label: 'Cozy Dark',
+    label: 'Dark',
     short: 'Dark',
-    description: 'Minimalist deep charcoal surfaces with calm contrast',
+    description: 'Obsidian surfaces with calm contrast and a single warm amber accent',
   },
   {
     id: 'light',
     label: 'Light',
     short: 'Light',
-    description: 'Warm alabaster paper with crisp monochrome ink',
+    description: 'Alabaster paper with crisp monochrome ink',
+  },
+  {
+    id: 'ascii',
+    label: 'ASCII',
+    short: 'ASCII',
+    description: 'Monospace terminal grid with phosphor accents',
   },
 ];
 

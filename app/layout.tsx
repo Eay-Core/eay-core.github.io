@@ -7,7 +7,7 @@ import './globals.css';
 
 const SITE_URL = 'https://eay-core.github.io';
 const DESCRIPTION =
-  'Local-first AI stack. One endpoint for every AI subscription and API key you own, plus a workspace, a model arena and a terminal coding agent.';
+  'Local-first AI runtime and open-source developer tools: eay-core, eay-workspace, eay-code, eay-battle, eayui, eay-sweep, eay-engine-scraper, and eay-scrapy.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

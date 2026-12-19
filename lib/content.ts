@@ -3,51 +3,127 @@
 // Note: avoid em/en dashes in visible copy (enforced by tests/build.test.mjs).
 
 export const ORG_URL = 'https://github.com/Eay-Core';
-
-/**
- * eay-core is private for now: no public repo, releases or Homebrew download. While this is false
- * the site links to Discord for early access instead of install commands that would 404.
- */
-export const CORE_PUBLIC = false;
+export const CORE_PUBLIC = true;
 export const DISCORD_URL = 'https://discord.gg/vPPvgH6jAv';
 export const GATEWAY_URL = 'http://127.0.0.1:20129';
 
-export type ProductId = 'core' | 'workspace' | 'battle' | 'code';
+export type ProductId =
+  | 'core'
+  | 'workspace'
+  | 'code'
+  | 'battle'
+  | 'eayui'
+  | 'sweep'
+  | 'scraper'
+  | 'scrapy';
+
+export type ProductCategory = 'ai' | 'rust' | 'data';
+
+export interface ProductScreenshot {
+  label: string;
+  caption: string;
+  dark: string;
+  light: string;
+}
 
 export interface Product {
   id: ProductId;
   name: string;
   role: string;
+  category: ProductCategory;
+  stack: string[];
   summary: string;
   points: string[];
-  /** Public source repo; null while the product is private. */
-  repo: string | null;
+  /** Public source repo. */
+  repo: string;
+  /** Optional live docs or interactive demo URL. */
+  liveUrl?: { label: string; href: string };
+  /** Optional product mark image under /products/. */
+  mark?: string;
+  /** Real product screenshots (theme-aware dark + light) shown inside product detail. */
+  screenshots?: ProductScreenshot[];
   /** Command or snippet that shows the product in use. */
   snippet: { label: string; code: string };
 }
 
 export const HERO_METRICS: { value: string; label: string }[] = [
+  { value: '8', label: 'Open-source local tools' },
   { value: '19', label: 'Subscription OAuth logins' },
   { value: '70+', label: 'API, search & media providers' },
-  { value: '3', label: 'Native protocols (OpenAI, Anthropic, Responses)' },
   { value: '100%', label: 'Local-first & AES-256-GCM encrypted' },
 ];
 
 export const PRODUCTS: Product[] = [
   {
+    id: 'workspace',
+    name: 'eay-workspace',
+    role: 'Desktop AI workspace',
+    category: 'ai',
+    stack: ['Tauri', 'React', 'TypeScript'],
+    summary:
+      'Desktop app and browser client for eay-core. Chat, code in IDE layout, manage Project Cortex, run Kanban and DAG task boards, and inspect live subagent trees.',
+    points: [
+      'Bundled eay-core sidecar on macOS, Windows, and Linux with auto-updates',
+      'Project Cortex index, Kanban boards, topological dependency graphs, and Review Gate diffs',
+      'Built-in MCP manager, progressive skills, media/PDF cards, and integrated terminal',
+    ],
+    repo: 'https://github.com/nannndev/eay-workspace',
+    screenshots: [
+      {
+        label: 'Workspace Chat',
+        caption: 'Multi-model chat with live tool execution, reasoning trace, and split workspace panels.',
+        dark: '/products/workspace-chat-dark.png',
+        light: '/products/workspace-chat-light.png',
+      },
+      {
+        label: 'Tasks Kanban',
+        caption: 'Agentic project tasks with isolated git worktrees, review gates, and GitHub issue sync.',
+        dark: '/products/workspace-tasks-dark.png',
+        light: '/products/workspace-tasks-light.png',
+      },
+      {
+        label: 'Dependency DAG',
+        caption: 'Topological task dependency graph showing unblocked frontier work.',
+        dark: '/products/workspace-graph-dark.png',
+        light: '/products/workspace-graph-light.png',
+      },
+      {
+        label: 'Agent Tree',
+        caption: 'Live subagent delegation tree and tool-call waterfall over SSE.',
+        dark: '/products/workspace-tree-dark.png',
+        light: '/products/workspace-tree-light.png',
+      },
+      {
+        label: 'Gateway Routing',
+        caption: 'Provider accounts, routing presets, cooldown status, and virtual key controls.',
+        dark: '/products/workspace-routing-dark.png',
+        light: '/products/workspace-routing-light.png',
+      },
+    ],
+    snippet: {
+      label: 'Run from source or download desktop installer',
+      code: `git clone https://github.com/nannndev/eay-workspace
+npm install
+npm run dev`,
+    },
+  },
+  {
     id: 'core',
     name: 'eay-core',
-    role: 'Runtime & router',
+    role: 'Local AI runtime & router',
+    category: 'ai',
+    stack: ['Rust', 'Axum', 'SQLite'],
     summary:
-      'A local Rust daemon that puts every AI subscription and API key you own behind one OpenAI-, Anthropic-, and Responses-compatible endpoint.',
+      'Single Rust daemon behind http://127.0.0.1:20129. Pools OAuth subscriptions and API keys with automatic 429 failover, Project Cortex, MCP hosting, and built-in media tools.',
     points: [
-      'Routes each turn to your best available account with automatic failover',
-      'Translates thinking streams, tools, images, PDFs and audio across providers',
-      'Built-in MCP host, progressive Skills, Agent Teams and .eay/ workspaces',
+      'Speaks OpenAI Chat, Anthropic Messages, and OpenAI Responses natively',
+      'Automatic cooldowns and empty-stream failover across accounts and providers',
+      'Built-in Project Cortex (eay-codemap across 35+ languages), eay_media, and MCP host',
     ],
-    repo: CORE_PUBLIC ? `${ORG_URL}/eay-core` : null,
+    repo: `${ORG_URL}/eay-core`,
+    liveUrl: { label: 'Documentation', href: 'https://eay-core.github.io/eay-core/' },
     snippet: {
-      label: 'Point any OpenAI SDK at it',
+      label: 'Point any OpenAI SDK at localhost',
       code: `from openai import OpenAI
 
 client = OpenAI(
@@ -61,58 +137,126 @@ client.chat.completions.create(
     },
   },
   {
-    id: 'workspace',
-    name: 'eay-workspace',
-    role: 'Workspace & control plane',
-    summary:
-      'Chat, research and vibe-code against any model, agent or team, with live tool activity, interactive questions and approvals you can see.',
-    points: [
-      'Live subagent tree, tool timeline and interactive follow-up prompts',
-      'Approve sensitive writes and commands before they execute',
-      'Projects, files, Git, skills, MCP and a real terminal in one place',
-    ],
-    repo: 'https://github.com/nannndev/eay-workspace',
-    snippet: {
-      label: 'Run it locally',
-      code: `npm install
-npm run dev`,
-    },
-  },
-  {
-    id: 'battle',
-    name: 'eay-battle',
-    role: 'Model arena',
-    summary:
-      'Pit models against each other on your own prompts and build a personal ELO leaderboard, all routed through your local gateway.',
-    points: [
-      'Blind side-by-side battles with live HTML and code previews',
-      'Multi-agent debates and repeatable prompt benchmarks',
-      'Ratings that reflect your stack, not a public leaderboard',
-    ],
-    repo: 'https://github.com/nannndev/eay-battle',
-    snippet: {
-      label: 'Compare on your prompts',
-      code: `npm install
-npm run dev`,
-    },
-  },
-  {
     id: 'code',
     name: 'eay-code',
     role: 'Terminal coding agent',
+    category: 'ai',
+    stack: ['Rust', 'Ratatui', 'Tokio'],
     summary:
-      'A CLI and TUI coding agent that switches models, subscriptions, agents or teams mid-session without losing the conversation.',
+      'Native Rust CLI and TUI coding agent. Switch models, subscriptions, saved agents, or teams mid-session while sharing projects and sessions with eay-workspace.',
     points: [
-      'Any model, subscription, agent or team from the local gateway',
-      'Shares projects, sessions and skills with eay-workspace',
-      'Approve tool calls right inside the terminal',
+      'Starts in under 15ms as a single binary with zero Node or Python runtime',
+      'Confined project file tools with interactive terminal approval prompts',
+      'Shares .eay/ memory, sessions, skills, and MCP servers through eay-core',
     ],
-    repo: 'https://github.com/nannndev/eay-code',
+    repo: `${ORG_URL}/eay-code`,
     snippet: {
       label: 'Switch models mid-session',
       code: `/model anthropic/claude-sonnet
 /model gemini-2.5-pro
 /model agent/builder`,
+    },
+  },
+  {
+    id: 'battle',
+    name: 'eay-battle',
+    role: 'Local model arena',
+    category: 'ai',
+    stack: ['React', 'TypeScript', 'Vite'],
+    summary:
+      'Compare models on your own prompts instead of generic benchmarks. Runs blind side-by-side battles, CSS battle boards, multi-agent debates, and a local ELO leaderboard.',
+    points: [
+      'Blind 1v1 and 4-way arenas with side-by-side live HTML/CSS preview compare',
+      'Multi-agent debate rooms and repeatable prompt benchmarks persisted in SQLite',
+      'Deep-link directly from any eay-workspace prompt with skills and model preloaded',
+    ],
+    repo: 'https://github.com/nannndev/eay-battle',
+    snippet: {
+      label: 'Start local arena against eay-core',
+      code: `git clone https://github.com/nannndev/eay-battle
+npm install
+npm run dev`,
+    },
+  },
+  {
+    id: 'eayui',
+    name: 'eayui',
+    role: 'Pure Rust GPU UI framework',
+    category: 'rust',
+    stack: ['Rust', 'wgpu', 'WebAssembly'],
+    summary:
+      'Native desktop and WebAssembly UI framework drawn directly on the GPU. Zero webviews, zero HTML/CSS, 169 documented components, 1,064 icons, and a declarative ui! macro.',
+    points: [
+      'Instanced WGSL SDF renderer running on Metal, Vulkan, DX12, WebGPU, and WebGL2',
+      'Built on winit, wgpu, taffy flexbox/grid, and cosmic-text with RTL support',
+      'Bundled Inter and JetBrains Mono fonts with contrast-checked design tokens',
+    ],
+    repo: `${ORG_URL}/eayui`,
+    liveUrl: { label: 'Live WASM Demo', href: 'https://eay-core.github.io/eayui/' },
+    mark: '/products/eayui-mark.png',
+    snippet: {
+      label: 'Add to Cargo.toml',
+      code: `[dependencies]
+eayui = "0.20"`,
+    },
+  },
+  {
+    id: 'sweep',
+    name: 'eay-sweep',
+    role: 'Native Rust storage manager',
+    category: 'rust',
+    stack: ['Rust', 'eayui', 'eay-core'],
+    summary:
+      'Fast desktop storage cleaner, cache scanner, file deduplicator, and AI-assisted file organizer built with eayui and wired into eay-core.',
+    points: [
+      'Scans large build caches, duplicate files, and disk hotspots natively in Rust',
+      'Structured ActionPlan schema so AI organization proposals stay reviewable',
+      'GPU-rendered desktop interface built directly on eayui',
+    ],
+    repo: `${ORG_URL}/eay-sweep`,
+    mark: '/products/eay-sweep-mark.png',
+    snippet: {
+      label: 'Scan a folder from the CLI',
+      code: `cargo run -p sweep-desktop -- ~/Developer`,
+    },
+  },
+  {
+    id: 'scraper',
+    name: 'eay-engine-scraper',
+    role: 'Modular Rust scraping engine',
+    category: 'data',
+    stack: ['Rust', 'Tokio', 'SQLite', 'CDP'],
+    summary:
+      'High-throughput scraping engine for news portals and social feeds. Uses hot-reloadable YAML recipes, stealth Chrome CDP fallback, proxy health pools, and SQLite job queues.',
+    points: [
+      'Add or update sources with YAML recipes in recipes/ without recompiling',
+      'Robots.txt and sitemap crawler with two-level URL + SHA256 deduplication',
+      'Built-in proxy quarantine, Prometheus /metrics, and Kubernetes health probes',
+    ],
+    repo: `${ORG_URL}/eay-engine-scraper`,
+    snippet: {
+      label: 'Run engine with hot-reload recipes',
+      code: `cargo run --release -- --recipes ./recipes --db ./scraper.db`,
+    },
+  },
+  {
+    id: 'scrapy',
+    name: 'eay-scrapy',
+    role: 'Scraper visual studio',
+    category: 'data',
+    stack: ['Tauri', 'React', 'TypeScript'],
+    summary:
+      'Desktop and web studio for eay-engine-scraper. Author and test YAML recipes, monitor crawl queues, and browse normalized articles from a local interface.',
+    points: [
+      'Visual recipe authoring paired with live selector testing against target URLs',
+      'Bundles eay-engine-scraper as a local desktop sidecar via Tauri',
+      'Inspects job queues, dead-letter retries, and normalized feed outputs',
+    ],
+    repo: `${ORG_URL}/eay-scrapy`,
+    snippet: {
+      label: 'Launch desktop studio',
+      code: `npm install
+npm run tauri:dev`,
     },
   },
 ];

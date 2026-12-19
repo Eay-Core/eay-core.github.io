@@ -10,7 +10,7 @@ const PRIMARY = CORE_PUBLIC
 
 export function HeroSection() {
   return (
-    <section id="top" className="mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 md:pb-24 md:pt-18">
+    <section id="top" className="mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 md:pb-20 md:pt-16">
       <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-14 [&>*]:min-w-0">
         <Reveal immediate>
           <div className="theme-pill inline-flex items-center gap-2 border border-line bg-surface px-3 py-1 font-mono text-[11px] text-muted">
@@ -18,17 +18,17 @@ export function HeroSection() {
               className="inline-block h-1.5 w-1.5 rounded-full"
               style={{ background: 'var(--color-ok)' }}
             />
-            <span>{CORE_PUBLIC ? 'local-first rust runtime' : 'private preview · local-first rust runtime'}</span>
+            <span>open-source · local-first rust ecosystem</span>
           </div>
 
-          <h1 className="mt-6 text-4xl font-semibold leading-[1.04] tracking-tighter md:text-6xl">
+          <h1 className="mt-6 text-4xl font-semibold leading-[1.05] tracking-tighter md:text-6xl">
             Every AI,
             <br />
             <span className="text-accent">yours.</span>
           </h1>
 
-          <p className="mt-6 max-w-[46ch] text-base leading-relaxed text-muted sm:text-lg">
-            One local endpoint for every AI subscription and API key you own. Route across accounts automatically, keep keys encrypted on disk, and plug in every tool you already use.
+          <p className="mt-5 max-w-[44ch] text-base leading-relaxed text-muted sm:text-lg">
+            One local Rust runtime for every AI subscription and API key you own, plus eight open-source tools built on top.
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
@@ -40,10 +40,10 @@ export function HeroSection() {
               <ArrowRight size={16} weight="bold" />
             </a>
             <a
-              href="#capabilities"
+              href="#products"
               className="theme-pill inline-flex items-center gap-2 border border-line bg-surface px-5 py-3 text-sm font-medium text-ink transition hover:bg-raised active:scale-[0.98]"
             >
-              Explore eay-core
+              Browse 8 products
             </a>
           </div>
         </Reveal>
