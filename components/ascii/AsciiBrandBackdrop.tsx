@@ -40,9 +40,9 @@ function parseColorToRgb(input: string, fallback: string): string {
     const full =
       hex.length === 3
         ? hex
-            .split('')
-            .map((ch) => ch + ch)
-            .join('')
+          .split('')
+          .map((ch) => ch + ch)
+          .join('')
         : hex;
     if (full.length === 6) {
       const r = parseInt(full.slice(0, 2), 16);
@@ -60,7 +60,7 @@ function parseColorToRgb(input: string, fallback: string): string {
   return fallback;
 }
 
-function readPalette(theme: 'dark' | 'light' | 'ascii'): Palette {
+function readPalette(theme: 'dark' | 'light'): Palette {
   const styles = window.getComputedStyle(document.documentElement);
   const accentRgb = parseColorToRgb(styles.getPropertyValue('--color-accent'), '224, 164, 88');
   const inkRgb = parseColorToRgb(styles.getPropertyValue('--color-ink'), '241, 239, 233');
@@ -77,20 +77,6 @@ function readPalette(theme: 'dark' | 'light' | 'ascii'): Palette {
       letterBoost: 0.34,
       ambientBase: 0.08,
       pointerGain: 0.38,
-    };
-  }
-
-  if (theme === 'ascii') {
-    return {
-      accentRgb,
-      inkRgb,
-      ambientRgb,
-      ribBase: 0.22,
-      ribBoost: 0.36,
-      letterBase: 0.38,
-      letterBoost: 0.48,
-      ambientBase: 0.12,
-      pointerGain: 0.48,
     };
   }
 
@@ -394,7 +380,7 @@ export function AsciiBrandBackdrop({ ribsPaths, letterPaths }: AsciiBrandBackdro
             if (introWave > 0.35) {
               glyph =
                 SCRAMBLE_RAMP[
-                  Math.floor(timeSec * 22 + h * SCRAMBLE_RAMP.length + c + r) % SCRAMBLE_RAMP.length
+                Math.floor(timeSec * 22 + h * SCRAMBLE_RAMP.length + c + r) % SCRAMBLE_RAMP.length
                 ];
             } else if (pGlow > 0.45) {
               glyph = '+';
@@ -450,13 +436,13 @@ export function AsciiBrandBackdrop({ ribsPaths, letterPaths }: AsciiBrandBackdro
           const energy = Math.min(
             1,
             0.25 +
-              breath * 0.1 +
-              ringEnergy * 0.72 +
-              sheenEnergy * 0.55 +
-              scrollEnergy * 0.42 +
-              igniteGlow * 0.75 +
-              snapFlash * 0.85 +
-              pGlow * 0.95
+            breath * 0.1 +
+            ringEnergy * 0.72 +
+            sheenEnergy * 0.55 +
+            scrollEnergy * 0.42 +
+            igniteGlow * 0.75 +
+            snapFlash * 0.85 +
+            pGlow * 0.95
           );
 
           let glyph: string;
@@ -491,7 +477,7 @@ export function AsciiBrandBackdrop({ ribsPaths, letterPaths }: AsciiBrandBackdro
               ((palette.letterBase + energy * palette.letterBoost + pGlow * palette.pointerGain) *
                 Math.max(0.35, lockProgress) +
                 snapFlash * 0.25) *
-                depthFade
+              depthFade
             );
             const useAccent =
               isDecoding ||
@@ -510,7 +496,7 @@ export function AsciiBrandBackdrop({ ribsPaths, letterPaths }: AsciiBrandBackdro
               ((palette.ribBase + energy * palette.ribBoost + pGlow * palette.pointerGain) *
                 Math.max(0.28, lockProgress) +
                 snapFlash * 0.22) *
-                depthFade
+              depthFade
             );
             ctx.fillStyle = `rgba(${palette.accentRgb}, ${alpha.toFixed(3)})`;
             ctx.fillText(glyph, drawX, drawY);
