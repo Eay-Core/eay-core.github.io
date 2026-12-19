@@ -98,13 +98,20 @@ export function ProductsSection() {
                       setActiveId(nextList[0].id);
                     }
                   }}
-                  className={`theme-pill cursor-pointer border px-3 py-1 font-mono text-xs transition-colors ${
+                  className={`theme-pill relative cursor-pointer border px-3 py-1 font-mono text-xs transition-colors ${
                     selected
-                      ? 'border-accent bg-accent text-accent-ink font-medium'
+                      ? 'border-accent text-accent-ink font-medium'
                       : 'border-line bg-surface text-muted hover:text-ink'
                   }`}
                 >
-                  {tab.label}
+                  {selected && (
+                    <motion.span
+                      layoutId="product-category-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      className="theme-pill absolute inset-0 bg-accent"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
                 </button>
               );
             })}
@@ -128,10 +135,17 @@ export function ProductsSection() {
                 type="button"
                 onClick={() => setActiveId(p.id)}
                 aria-pressed={selected}
-                className={`group flex w-full cursor-pointer items-center justify-between gap-3 py-3.5 text-left transition-colors ${
+                className={`group relative flex w-full cursor-pointer items-center justify-between gap-3 py-3.5 pl-3 text-left transition-colors ${
                   selected ? 'text-ink' : 'text-muted hover:text-ink'
                 }`}
               >
+                {selected && (
+                  <motion.span
+                    layoutId="product-active-bar"
+                    transition={{ type: 'spring', stiffness: 440, damping: 34 }}
+                    className="absolute inset-y-2 left-0 w-[2px] rounded-full bg-accent"
+                  />
+                )}
                 <div className="flex min-w-0 items-center gap-3">
                   {p.mark ? (
                     <img
@@ -237,15 +251,18 @@ export function ProductsSection() {
             {activeProduct.downloads && activeProduct.downloads.length > 0 && (
               <div className="flex flex-wrap items-center gap-2">
                 {activeProduct.downloads.map((dl) => (
-                  <a
+                  <motion.a
                     key={dl.href}
                     href={dl.href}
-                    className="theme-pill inline-flex items-center gap-2 border border-line bg-surface px-3.5 py-2 text-xs text-ink transition hover:border-accent hover:bg-raised"
+                    whileHover={{ y: -1.5 }}
+                    whileTap={{ scale: 0.97 }}
+                    transition={{ type: 'spring', stiffness: 460, damping: 28 }}
+                    className="theme-pill inline-flex items-center gap-2 border border-line bg-surface px-3.5 py-2 text-xs text-ink transition-colors hover:border-accent hover:bg-raised"
                   >
                     <DownloadSimple size={14} className="text-accent" />
                     <span className="font-medium">{dl.label}</span>
                     {dl.meta && <span className="font-mono text-[10.5px] text-faint">{dl.meta}</span>}
-                  </a>
+                  </motion.a>
                 ))}
                 {activeProduct.releasesUrl && (
                   <a
@@ -264,18 +281,25 @@ export function ProductsSection() {
             {currentShot && shotSrc ? (
               <div className="space-y-3">
                 <div className="group relative overflow-hidden rounded-xl border border-line bg-surface">
-                  <img
-                    src={shotSrc}
-                    alt={`${activeProduct.name} ${currentShot.label}`}
-                    onClick={() =>
-                      setZoomedShot({
-                        src: shotSrc,
-                        alt: `${activeProduct.name} ${currentShot.label}`,
-                        caption: currentShot.caption,
-                      })
-                    }
-                    className="block w-full cursor-zoom-in object-cover"
-                  />
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.img
+                      key={`${activeProduct.id}-${shotSrc}`}
+                      src={shotSrc}
+                      alt={`${activeProduct.name} ${currentShot.label}`}
+                      initial={{ opacity: 0, scale: 0.985 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 1.01 }}
+                      transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                      onClick={() =>
+                        setZoomedShot({
+                          src: shotSrc,
+                          alt: `${activeProduct.name} ${currentShot.label}`,
+                          caption: currentShot.caption,
+                        })
+                      }
+                      className="block w-full cursor-zoom-in object-cover"
+                    />
+                  </AnimatePresence>
                   <button
                     type="button"
                     onClick={() =>
@@ -304,13 +328,20 @@ export function ProductsSection() {
                           role="tab"
                           aria-selected={active}
                           onClick={() => setShotIdx(idx)}
-                          className={`cursor-pointer rounded border px-2.5 py-1 font-mono text-[11px] transition-colors ${
+                          className={`relative cursor-pointer rounded border px-2.5 py-1 font-mono text-[11px] transition-colors ${
                             active
-                              ? 'border-accent bg-accent-soft text-accent font-medium'
+                              ? 'border-accent text-accent font-medium'
                               : 'border-line bg-surface text-faint hover:text-ink'
                           }`}
                         >
-                          {shot.label}
+                          {active && (
+                            <motion.span
+                              layoutId="product-shot-pill"
+                              transition={{ type: 'spring', stiffness: 440, damping: 34 }}
+                              className="absolute inset-0 rounded bg-accent-soft"
+                            />
+                          )}
+                          <span className="relative z-10">{shot.label}</span>
                         </button>
                       );
                     })}

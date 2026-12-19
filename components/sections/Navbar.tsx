@@ -1,5 +1,6 @@
 import { DiscordLogo, GithubLogo } from '@phosphor-icons/react/dist/ssr';
 import { EayMark } from '@/components/EayMark';
+import { ScrollProgressBar } from '@/components/ScrollProgressBar';
 import { ThemeSwitcher } from '@/components/theme/ThemeSwitcher';
 import { DISCORD_URL, ORG_URL } from '@/lib/content';
 
@@ -16,14 +17,14 @@ export function Navbar() {
         </a>
 
         <div className="hidden items-center gap-1 text-sm text-muted md:flex">
+          <a href="#products" className="rounded-lg px-3 py-2 transition hover:text-ink">
+            Products
+          </a>
           <a href="#providers" className="rounded-lg px-3 py-2 transition hover:text-ink">
             Providers
           </a>
           <a href="#capabilities" className="rounded-lg px-3 py-2 transition hover:text-ink">
             Capabilities
-          </a>
-          <a href="#products" className="rounded-lg px-3 py-2 transition hover:text-ink">
-            Ecosystem
           </a>
           <a href="#install" className="rounded-lg px-3 py-2 transition hover:text-ink">
             Quick start
@@ -48,6 +49,7 @@ export function Navbar() {
           </a>
         </div>
       </nav>
+      <ScrollProgressBar />
     </header>
   );
 }
