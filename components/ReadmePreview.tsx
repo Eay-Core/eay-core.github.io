@@ -261,7 +261,7 @@ export function ReadmePreview({ filename, sourceUrl, markdown }: ReadmePreviewPr
         <div
           tabIndex={0}
           aria-label={`${filename} preview`}
-          className="max-h-[460px] w-full max-w-full overflow-y-auto overflow-x-hidden px-5 py-5 sm:px-6"
+          className="max-h-[min(460px,54vh)] w-full max-w-full overflow-y-auto overflow-x-hidden px-5 py-5 sm:px-6"
         >
           <div className="min-w-0 space-y-3 text-[13.5px] leading-relaxed text-muted">
             {blocks.map((block, idx) => {
