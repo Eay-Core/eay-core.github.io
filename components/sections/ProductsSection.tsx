@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import {
-  ArrowRight,
   ArrowUpRight,
   ArrowsOutSimple,
   Broom,
@@ -10,18 +9,21 @@ import {
   Cube,
   Database,
   DownloadSimple,
+  FileText,
   GithubLogo,
   Globe,
   HardDrives,
+  Images,
   Sword,
   Terminal,
   X,
 } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'motion/react';
-import { CodeBlock } from '@/components/CodeBlock';
+import { ReadmePreview } from '@/components/ReadmePreview';
 import { Reveal } from '@/components/Reveal';
 import { useSiteTheme } from '@/components/theme/ThemeProvider';
-import { PRODUCTS, type Product, type ProductCategory, type ProductId } from '@/lib/content';
+import { PRODUCTS, type ProductCategory, type ProductId } from '@/lib/content';
+import { PRODUCT_READMES } from '@/lib/readmes';
 
 const PRODUCT_ICON: Record<ProductId, React.ComponentType<{ size?: number; className?: string }>> = {
   core: HardDrives,
@@ -46,16 +48,21 @@ export function ProductsSection() {
   const [category, setCategory] = useState<'all' | ProductCategory>('all');
   const [activeId, setActiveId] = useState<ProductId>('workspace');
   const [shotIdx, setShotIdx] = useState(0);
+  const [viewMode, setViewMode] = useState<'screenshots' | 'readme'>('screenshots');
   const [zoomedShot, setZoomedShot] = useState<{ src: string; alt: string; caption: string } | null>(null);
 
   const visibleProducts =
     category === 'all' ? PRODUCTS : PRODUCTS.filter((p) => p.category === category);
   const activeProduct =
     visibleProducts.find((p) => p.id === activeId) ?? visibleProducts[0] ?? PRODUCTS[0];
+  const activeReadme = PRODUCT_READMES[activeProduct.id];
+  const hasShots = (activeProduct.screenshots?.length ?? 0) > 0;
+  const effectiveView = hasShots ? viewMode : 'readme';
 
   useEffect(() => {
     setShotIdx(0);
-  }, [activeProduct.id]);
+    setViewMode((activeProduct.screenshots?.length ?? 0) > 0 ? 'screenshots' : 'readme');
+  }, [activeProduct.id, activeProduct.screenshots?.length]);
 
   useEffect(() => {
     if (!zoomedShot) return;
@@ -194,7 +201,7 @@ export function ProductsSection() {
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.16 }}
             aria-label={`${activeProduct.name} details`}
-            className="min-w-0 space-y-6"
+            className="min-w-0 overflow-x-hidden space-y-6"
           >
             {/* Header row */}
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -277,9 +284,54 @@ export function ProductsSection() {
               </div>
             )}
 
-            {/* Real screenshot showcase OR clean compact snippet (never both stacked awkwardly) */}
-            {currentShot && shotSrc ? (
-              <div className="space-y-3">
+            {/* Preview mode toggle when a product has real screenshots */}
+            {hasShots && (
+              <div className="flex items-center justify-between gap-3 border-t border-line pt-4">
+                <div
+                  className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface p-1"
+                  role="tablist"
+                  aria-label="Preview mode"
+                >
+                  {(
+                    [
+                      { id: 'screenshots', label: 'Screenshots', Icon: Images },
+                      { id: 'readme', label: activeReadme.filename, Icon: FileText },
+                    ] as const
+                  ).map(({ id, label, Icon }) => {
+                    const active = effectiveView === id;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setViewMode(id)}
+                        className={`relative inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-[11px] transition-colors ${
+                          active ? 'text-ink font-medium' : 'text-faint hover:text-ink'
+                        }`}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId="product-preview-mode"
+                            transition={{ type: 'spring', stiffness: 440, damping: 34 }}
+                            className="absolute inset-0 rounded-md border border-line bg-raised"
+                          />
+                        )}
+                        <Icon size={12} className={`relative z-10 ${active ? 'text-accent' : ''}`} />
+                        <span className="relative z-10">{label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <span className="hidden font-mono text-[11px] text-faint sm:inline">
+                  {activeProduct.stack}
+                </span>
+              </div>
+            )}
+
+            {/* Real screenshot showcase OR strictly contained README preview */}
+            {effectiveView === 'screenshots' && currentShot && shotSrc ? (
+              <div className="min-w-0 space-y-3">
                 <div className="group relative overflow-hidden rounded-xl border border-line bg-surface">
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.img
@@ -350,29 +402,18 @@ export function ProductsSection() {
                 </div>
               </div>
             ) : (
-              <div className="space-y-5 border-t border-line pt-6">
-                <ul className="grid gap-3 text-sm text-muted">
-                  {activeProduct.points.map((pt) => (
-                    <li key={pt} className="flex gap-2.5">
-                      <ArrowRight size={14} className="mt-1 shrink-0 text-accent" />
-                      <span>{pt}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                {activeProduct.snippet && (
-                  <CodeBlock label={activeProduct.snippet.label} code={activeProduct.snippet.code} />
+              <div className="min-w-0 space-y-3">
+                <ReadmePreview
+                  filename={activeReadme.filename}
+                  sourceUrl={activeReadme.sourceUrl}
+                  markdown={activeReadme.markdown}
+                />
+                {!hasShots && (
+                  <div className="flex items-center justify-between gap-3 font-mono text-[11px] text-faint">
+                    <span>{activeProduct.stack}</span>
+                    <span>Scroll preview to read</span>
+                  </div>
                 )}
-
-                <div className="flex items-center gap-3 font-mono text-xs text-faint">
-                  <span>{activeProduct.stack}</span>
-                  {!activeProduct.downloads && !activeProduct.snippet && (
-                    <>
-                      <span>·</span>
-                      <span>Source available on GitHub</span>
-                    </>
-                  )}
-                </div>
               </div>
             )}
           </motion.article>

@@ -51,3 +51,14 @@ test('renders default dark theme and interactive failover controls', () => {
   assert.ok(html.includes('Visual theme'), 'missing theme switcher radiogroup');
   assert.ok(!html.includes('href="https://discord.gg/"'), 'empty placeholder discord invite link');
 });
+
+test('includes README preview switcher and clean static README data', () => {
+  assert.ok(html.includes('Preview mode'), 'missing Screenshots/README preview mode switcher');
+  assert.ok(html.includes('README.md'), 'missing README.md tab label');
+  const readmesSrc = readFileSync(new URL('../lib/readmes.ts', import.meta.url), 'utf8');
+  assert.ok(!/[—–]/.test(readmesSrc), 'found em/en dash in lib/readmes.ts');
+  assert.ok(!/git clone/i.test(readmesSrc), 'found git clone in lib/readmes.ts');
+  for (const id of ['workspace', 'core', 'code', 'battle', 'eayui', 'sweep', 'scraper', 'scrapy']) {
+    assert.ok(readmesSrc.includes(`${id}: {`), `missing README entry for ${id}`);
+  }
+});
