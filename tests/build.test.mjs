@@ -27,7 +27,7 @@ test('in-page anchors point at sections that exist', () => {
   }
 });
 
-test('mentions all 8 existing EAY products and public eay-core repo', () => {
+test('mentions all 8 existing EAY products and uses direct download links instead of git clone', () => {
   for (const name of [
     'eay-core',
     'eay-workspace',
@@ -41,6 +41,8 @@ test('mentions all 8 existing EAY products and public eay-core repo', () => {
     assert.ok(html.includes(name), `missing product ${name}`);
   }
   assert.ok(html.includes('workspace-chat-dark.png'), 'missing real workspace screenshot in product detail');
+  assert.ok(!html.includes('git clone'), 'found git clone in landing page copy');
+  assert.ok(html.includes('/releases/download/v0.9.1/EAY.Workspace_0.9.1_aarch64.dmg'), 'missing direct eay-workspace macOS download link');
 });
 
 test('renders default dark theme and interactive failover controls', () => {
