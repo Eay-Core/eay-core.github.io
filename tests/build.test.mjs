@@ -49,6 +49,7 @@ test('renders default dark theme and interactive failover controls', () => {
   assert.ok(html.includes('data-theme="dark"'), 'missing default dark theme attribute');
   assert.ok(html.includes('Simulate 429'), 'missing interactive failover button');
   assert.ok(html.includes('Visual theme'), 'missing theme switcher radiogroup');
+  assert.ok(!html.includes('Monospace terminal grid'), 'ascii theme mode should be removed');
   assert.ok(!html.includes('href="https://discord.gg/"'), 'empty placeholder discord invite link');
 });
 

@@ -1,12 +1,11 @@
 'use client';
 
 import { motion } from 'motion/react';
-import { MoonStars, Sun, TerminalWindow } from '@phosphor-icons/react';
+import { MoonStars, Sun } from '@phosphor-icons/react';
 import { THEMES, type SiteTheme } from '@/lib/theme';
 import { useSiteTheme } from './ThemeProvider';
 
-const THEME_ICON: Record<SiteTheme, typeof TerminalWindow> = {
-  ascii: TerminalWindow,
+const THEME_ICON: Record<SiteTheme, typeof MoonStars> = {
   dark: MoonStars,
   light: Sun,
 };

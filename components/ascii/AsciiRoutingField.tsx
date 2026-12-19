@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowClockwise, Lightning, PaperPlaneTilt, WarningCircle } from '@phosphor-icons/react';
 import { motion, useReducedMotion } from 'motion/react';
-import { useSiteTheme } from '@/components/theme/ThemeProvider';
 
 interface UpstreamNode {
   id: string;
@@ -127,7 +126,6 @@ function buildAsciiFrame(
 }
 
 export function AsciiRoutingField({ markSvg }: { markSvg: string }) {
-  const { theme } = useSiteTheme();
   const reducedMotion = useReducedMotion();
   const [tick, setTick] = useState(0);
   const [activeToolIdx, setActiveToolIdx] = useState(0);
@@ -260,8 +258,6 @@ export function AsciiRoutingField({ markSvg }: { markSvg: string }) {
     [tick, activeToolIdx, activeIndex, pointer, pulseBoost]
   );
 
-  const isAscii = theme === 'ascii';
-
   return (
     <div className="theme-card relative overflow-hidden border border-line bg-surface">
       {/* Top terminal / control bar */}
@@ -318,9 +314,7 @@ export function AsciiRoutingField({ markSvg }: { markSvg: string }) {
             onPointerLeave={() => setPointer(null)}
             onClick={sendRequest}
             aria-label="Interactive ASCII routing signal animation. Hover to ripple or click to send a request."
-            className={`cursor-crosshair select-none overflow-hidden px-3 py-3 text-center font-mono text-[10px] leading-[1.35] tracking-[0.06em] sm:text-[11.5px] ${
-              isAscii ? 'text-accent' : 'text-muted'
-            }`}
+            className="cursor-crosshair select-none overflow-hidden px-3 py-3 text-center font-mono text-[10px] leading-[1.35] tracking-[0.06em] text-muted sm:text-[11.5px]"
           >
             {asciiFrame}
           </pre>

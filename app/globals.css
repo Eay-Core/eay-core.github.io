@@ -1,8 +1,8 @@
 @import 'tailwindcss';
 
 /*
- * Three first-class themes controlled via html[data-theme="ascii" | "dark" | "light"].
- * Default tokens map to "ascii" (terminal atelier) so static HTML renders cleanly before hydration.
+ * Two first-class themes controlled via html[data-theme="dark" | "light"].
+ * Default tokens map to "dark" (obsidian) so static HTML renders cleanly before hydration.
  */
 @theme {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
@@ -61,38 +61,12 @@ html[data-theme='light'] {
   --radius-pill: 9999px;
 }
 
-/* 3. ASCII / Terminal Atelier theme */
-html[data-theme='ascii'] {
-  color-scheme: dark;
-  --color-bg: #090b0f;
-  --color-surface: #0f1218;
-  --color-raised: #151922;
-  --color-line: #242b38;
-  --color-ink: #ebe7dc;
-  --color-muted: #9aa1b2;
-  --color-faint: #687084;
-  --color-accent: #e0a458;
-  --color-accent-ink: #090b0f;
-  --color-accent-soft: #1b1710;
-  --color-ok: #5ec48e;
-  --color-warn: #e07a5f;
-  --radius-card: 6px;
-  --radius-pill: 6px;
-}
-
 html {
   background: var(--color-bg);
   color: var(--color-ink);
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   transition: background-color 220ms ease, color 220ms ease;
-}
-
-/* ASCII theme uses monospace typography and crisp terminal surfaces */
-html[data-theme='ascii'] body {
-  font-family: var(--font-mono);
-  background-image: radial-gradient(color-mix(in srgb, var(--color-line) 55%, transparent) 1px, transparent 1px);
-  background-size: 24px 24px;
 }
 
 html[data-theme='dark'] body,
