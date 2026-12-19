@@ -13,7 +13,7 @@ export function HeroSection() {
   return (
     <HeroSpotlight>
       <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-14 [&>*]:min-w-0">
-        <div>
+        <div className="[text-shadow:0_2px_28px_var(--color-bg)]">
           <Reveal immediate delay={0}>
             <div className="theme-pill inline-flex items-center gap-2 border border-line bg-surface/90 px-3 py-1 font-mono text-[11px] text-muted backdrop-blur-sm">
               <span
