@@ -1,4 +1,3 @@
-import { AsciiDivider } from '@/components/ascii/AsciiDivider';
 import { CapabilitiesSection } from '@/components/sections/CapabilitiesSection';
 import { CommunitySection, FooterSection } from '@/components/sections/CommunityFooter';
 import { HeroSection } from '@/components/sections/HeroSection';
@@ -14,10 +13,9 @@ export default function Home() {
       <Navbar />
       <main>
         <HeroSection />
+        <ProductsSection />
         <WorksWithSection />
         <CapabilitiesSection />
-        <AsciiDivider label="ECOSYSTEM" />
-        <ProductsSection />
         <WhySection />
         <InstallSection />
         <CommunitySection />

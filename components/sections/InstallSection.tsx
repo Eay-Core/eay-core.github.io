@@ -18,7 +18,7 @@ export function InstallSection() {
   return (
     <section id="install" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6 md:py-24">
       <h2 className="text-3xl font-semibold tracking-tight md:text-5xl">
-        Running in three steps.
+        Quick start
       </h2>
       {!CORE_PUBLIC && (
         <p className="mt-4 max-w-[60ch] text-muted">

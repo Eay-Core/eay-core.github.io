@@ -15,7 +15,7 @@ const TABS: { id: FilterTab; label: string }[] = [
 ];
 
 export function WorksWithSection() {
-  const [filter, setFilter] = useState<FilterTab>('all');
+  const [filter, setFilter] = useState<FilterTab>('oauth');
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const visibleProviders = useMemo(
@@ -69,11 +69,8 @@ export function WorksWithSection() {
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                19 subscription logins and 70+ API, search &amp; media providers.
+                19 subscription logins &amp; 70+ providers
               </h2>
-              <p className="mt-1 text-sm text-muted">
-                Click any provider to copy its model route alias.
-              </p>
             </div>
 
             <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Filter providers">

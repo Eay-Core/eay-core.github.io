@@ -12,12 +12,9 @@ export function CapabilitiesSection() {
 
   return (
     <section id="capabilities" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6 md:py-24">
-      <h2 className="max-w-[22ch] text-3xl font-semibold tracking-tight md:text-5xl">
-        More than a proxy. A complete local AI runtime.
+      <h2 className="max-w-[20ch] text-3xl font-semibold tracking-tight md:text-5xl">
+        Built in Rust. Local by default.
       </h2>
-      <p className="mt-4 max-w-[60ch] text-muted">
-        Built in Rust to run quietly on your laptop or home server. Inspect each subsystem below.
-      </p>
 
       {/* Interactive subsystem tabs */}
       <div

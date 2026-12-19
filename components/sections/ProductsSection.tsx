@@ -9,10 +9,10 @@ import {
   Browser,
   Cube,
   Database,
+  DownloadSimple,
   GithubLogo,
   Globe,
   HardDrives,
-  Images,
   Sword,
   Terminal,
   X,
@@ -35,10 +35,10 @@ const PRODUCT_ICON: Record<ProductId, React.ComponentType<{ size?: number; class
 };
 
 const CATEGORY_TABS: { id: 'all' | ProductCategory; label: string }[] = [
-  { id: 'all', label: 'All (8)' },
+  { id: 'all', label: 'All' },
   { id: 'ai', label: 'AI Stack' },
-  { id: 'rust', label: 'Native Rust' },
-  { id: 'data', label: 'Data & Crawling' },
+  { id: 'rust', label: 'Rust UI' },
+  { id: 'data', label: 'Data' },
 ];
 
 export function ProductsSection() {
@@ -71,24 +71,17 @@ export function ProductsSection() {
   const shotSrc = currentShot ? (theme === 'light' ? currentShot.light : currentShot.dark) : null;
 
   return (
-    <section id="products" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6 md:py-24">
+    <section id="products" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6 md:py-28">
       <Reveal>
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.14em] text-faint">Ecosystem</p>
-            <h2 className="mt-2 max-w-[22ch] text-3xl font-semibold tracking-tight md:text-5xl">
-              Eight tools. One local stack.
-            </h2>
-            <p className="mt-3 max-w-[58ch] text-sm leading-relaxed text-muted sm:text-base">
-              Every app, CLI, UI crate, and data engine we ship in the EAY organization. Select any product below to inspect its architecture, screenshots, and quick start.
+            <h2 className="text-3xl font-semibold tracking-tight md:text-5xl">Products</h2>
+            <p className="mt-2 max-w-[46ch] text-sm text-muted sm:text-base">
+              Eight open-source tools built to run locally.
             </p>
           </div>
 
-          <div
-            className="flex flex-wrap gap-1.5"
-            role="tablist"
-            aria-label="Filter EAY products by category"
-          >
+          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Filter products">
             {CATEGORY_TABS.map((tab) => {
               const selected = category === tab.id;
               return (
@@ -105,7 +98,7 @@ export function ProductsSection() {
                       setActiveId(nextList[0].id);
                     }
                   }}
-                  className={`theme-pill cursor-pointer border px-3 py-1.5 font-mono text-xs transition-colors ${
+                  className={`theme-pill cursor-pointer border px-3 py-1 font-mono text-xs transition-colors ${
                     selected
                       ? 'border-accent bg-accent text-accent-ink font-medium'
                       : 'border-line bg-surface text-muted hover:text-ink'
@@ -119,87 +112,238 @@ export function ProductsSection() {
         </div>
       </Reveal>
 
-      {/* Clean 8-product directory grid */}
-      <div className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {visibleProducts.map((p) => {
-          const Icon = PRODUCT_ICON[p.id];
-          const selected = p.id === activeProduct.id;
-          return (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => setActiveId(p.id)}
-              aria-pressed={selected}
-              className={`theme-card group flex h-full cursor-pointer flex-col border p-4 text-left transition-colors ${
-                selected
-                  ? 'border-accent bg-accent-soft/80'
-                  : 'border-line bg-surface hover:border-faint/60 hover:bg-raised/60'
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5 min-w-0">
+      {/* Split index + detail view: clean, scannable, zero stacked card clutter */}
+      <div className="mt-10 grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-12 [&>*]:min-w-0">
+        {/* Left: minimalist product index */}
+        <nav
+          aria-label="Product directory"
+          className="divide-y divide-line border-y border-line lg:self-start"
+        >
+          {visibleProducts.map((p) => {
+            const Icon = PRODUCT_ICON[p.id];
+            const selected = p.id === activeProduct.id;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setActiveId(p.id)}
+                aria-pressed={selected}
+                className={`group flex w-full cursor-pointer items-center justify-between gap-3 py-3.5 text-left transition-colors ${
+                  selected ? 'text-ink' : 'text-muted hover:text-ink'
+                }`}
+              >
+                <div className="flex min-w-0 items-center gap-3">
                   {p.mark ? (
                     <img
                       src={p.mark}
-                      alt={`${p.name} mark`}
-                      width={22}
-                      height={22}
-                      className="h-[22px] w-[22px] shrink-0 rounded object-contain"
+                      alt=""
+                      width={20}
+                      height={20}
+                      className="h-5 w-5 shrink-0 rounded object-contain"
                     />
                   ) : (
                     <Icon
-                      size={20}
-                      className={selected ? 'shrink-0 text-accent' : 'shrink-0 text-muted group-hover:text-ink'}
+                      size={18}
+                      className={selected ? 'shrink-0 text-accent' : 'shrink-0 text-faint group-hover:text-ink'}
                     />
                   )}
-                  <span className="truncate font-mono text-sm font-medium text-ink">{p.name}</span>
+                  <div className="min-w-0">
+                    <div className={`truncate font-mono text-sm ${selected ? 'font-medium text-ink' : ''}`}>
+                      {p.name}
+                    </div>
+                    <div className="truncate text-[11px] text-faint">{p.role}</div>
+                  </div>
                 </div>
-                {p.screenshots && p.screenshots.length > 0 && (
-                  <span
-                    title={`${p.screenshots.length} screenshots`}
-                    className="inline-flex items-center gap-1 font-mono text-[10px] text-accent shrink-0"
-                  >
-                    <Images size={12} />
-                    {p.screenshots.length}
-                  </span>
-                )}
-              </div>
-              <p className="mt-1.5 text-xs text-faint">{p.role}</p>
-              <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-muted">{p.summary}</p>
-              <div className="mt-auto flex flex-wrap gap-1 pt-3">
-                {p.stack.slice(0, 3).map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded border border-line/80 bg-bg/60 px-1.5 py-0.5 font-mono text-[10px] text-faint"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </button>
-          );
-        })}
-      </div>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  {p.downloads && (
+                    <DownloadSimple
+                      size={13}
+                      className={selected ? 'text-accent' : 'text-faint'}
+                      aria-label="Downloadable"
+                    />
+                  )}
+                  {p.version && (
+                    <span className="font-mono text-[10px] text-faint">{p.version}</span>
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </nav>
 
-      {/* Interactive Product Detail Showcase */}
-      <div className="mt-6">
+        {/* Right: calm, spacious product detail */}
         <AnimatePresence mode="wait" initial={false}>
           <motion.article
             key={activeProduct.id}
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.18 }}
+            transition={{ duration: 0.16 }}
             aria-label={`${activeProduct.name} details`}
-            className="theme-card border border-line bg-surface p-6 sm:p-9"
+            className="min-w-0 space-y-6"
           >
-            <ProductDetailBody
-              product={activeProduct}
-              shotIdx={shotIdx}
-              onSelectShot={setShotIdx}
-              shotSrc={shotSrc}
-              onZoomShot={(src, alt, caption) => setZoomedShot({ src, alt, caption })}
-            />
+            {/* Header row */}
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {activeProduct.mark && (
+                    <img
+                      src={activeProduct.mark}
+                      alt={`${activeProduct.name} logo`}
+                      width={26}
+                      height={26}
+                      className="h-6 w-6 rounded object-contain"
+                    />
+                  )}
+                  <h3 className="font-mono text-2xl font-medium tracking-tight text-ink">
+                    {activeProduct.name}
+                  </h3>
+                  {activeProduct.version && (
+                    <span className="rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[11px] text-muted">
+                      {activeProduct.version}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-2 max-w-[56ch] text-base leading-relaxed text-muted">
+                  {activeProduct.summary}
+                </p>
+              </div>
+
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                {activeProduct.liveUrl && (
+                  <a
+                    href={activeProduct.liveUrl.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="theme-pill inline-flex items-center gap-1.5 bg-accent px-3.5 py-1.5 text-xs font-medium text-accent-ink transition hover:opacity-90"
+                  >
+                    <span>{activeProduct.liveUrl.label}</span>
+                    <ArrowUpRight size={13} weight="bold" />
+                  </a>
+                )}
+                <a
+                  href={activeProduct.repo}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="theme-pill inline-flex items-center gap-1.5 border border-line bg-surface px-3.5 py-1.5 text-xs font-medium text-ink transition hover:border-accent hover:text-accent"
+                >
+                  <GithubLogo size={14} />
+                  <span>GitHub</span>
+                </a>
+              </div>
+            </div>
+
+            {/* Direct downloads (replaces git clone!) */}
+            {activeProduct.downloads && activeProduct.downloads.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                {activeProduct.downloads.map((dl) => (
+                  <a
+                    key={dl.href}
+                    href={dl.href}
+                    className="theme-pill inline-flex items-center gap-2 border border-line bg-surface px-3.5 py-2 text-xs text-ink transition hover:border-accent hover:bg-raised"
+                  >
+                    <DownloadSimple size={14} className="text-accent" />
+                    <span className="font-medium">{dl.label}</span>
+                    {dl.meta && <span className="font-mono text-[10.5px] text-faint">{dl.meta}</span>}
+                  </a>
+                ))}
+                {activeProduct.releasesUrl && (
+                  <a
+                    href={activeProduct.releasesUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-2 py-1 font-mono text-[11px] text-faint transition hover:text-ink"
+                  >
+                    All files →
+                  </a>
+                )}
+              </div>
+            )}
+
+            {/* Real screenshot showcase OR clean compact snippet (never both stacked awkwardly) */}
+            {currentShot && shotSrc ? (
+              <div className="space-y-3">
+                <div className="group relative overflow-hidden rounded-xl border border-line bg-surface">
+                  <img
+                    src={shotSrc}
+                    alt={`${activeProduct.name} ${currentShot.label}`}
+                    onClick={() =>
+                      setZoomedShot({
+                        src: shotSrc,
+                        alt: `${activeProduct.name} ${currentShot.label}`,
+                        caption: currentShot.caption,
+                      })
+                    }
+                    className="block w-full cursor-zoom-in object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setZoomedShot({
+                        src: shotSrc,
+                        alt: `${activeProduct.name} ${currentShot.label}`,
+                        caption: currentShot.caption,
+                      })
+                    }
+                    aria-label={`Zoom ${currentShot.label} screenshot`}
+                    className="absolute right-3 top-3 inline-flex cursor-pointer items-center gap-1 rounded-md border border-line bg-bg/85 px-2 py-1 font-mono text-[10.5px] text-ink opacity-90 backdrop-blur-sm transition hover:border-accent"
+                  >
+                    <ArrowsOutSimple size={12} />
+                    <span>Zoom</span>
+                  </button>
+                </div>
+
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex flex-wrap gap-1" role="tablist" aria-label="Product screenshots">
+                    {activeShots.map((shot, idx) => {
+                      const active = idx === shotIdx;
+                      return (
+                        <button
+                          key={shot.label}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => setShotIdx(idx)}
+                          className={`cursor-pointer rounded border px-2.5 py-1 font-mono text-[11px] transition-colors ${
+                            active
+                              ? 'border-accent bg-accent-soft text-accent font-medium'
+                              : 'border-line bg-surface text-faint hover:text-ink'
+                          }`}
+                        >
+                          {shot.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="text-xs text-faint sm:text-right">{currentShot.caption}</p>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-5 border-t border-line pt-6">
+                <ul className="grid gap-3 text-sm text-muted">
+                  {activeProduct.points.map((pt) => (
+                    <li key={pt} className="flex gap-2.5">
+                      <ArrowRight size={14} className="mt-1 shrink-0 text-accent" />
+                      <span>{pt}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                {activeProduct.snippet && (
+                  <CodeBlock label={activeProduct.snippet.label} code={activeProduct.snippet.code} />
+                )}
+
+                <div className="flex items-center gap-3 font-mono text-xs text-faint">
+                  <span>{activeProduct.stack}</span>
+                  {!activeProduct.downloads && !activeProduct.snippet && (
+                    <>
+                      <span>·</span>
+                      <span>Source available on GitHub</span>
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
           </motion.article>
         </AnimatePresence>
       </div>
@@ -239,157 +383,5 @@ export function ProductsSection() {
         )}
       </AnimatePresence>
     </section>
-  );
-}
-
-function ProductDetailBody({
-  product,
-  shotIdx,
-  onSelectShot,
-  shotSrc,
-  onZoomShot,
-}: {
-  product: Product;
-  shotIdx: number;
-  onSelectShot: (idx: number) => void;
-  shotSrc: string | null;
-  onZoomShot: (src: string, alt: string, caption: string) => void;
-}) {
-  const Icon = PRODUCT_ICON[product.id];
-  const shots = product.screenshots ?? [];
-  const currentShot = shots[shotIdx] ?? shots[0];
-
-  return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.25fr)] lg:gap-10 [&>*]:min-w-0">
-      {/* Left: Editorial product specification */}
-      <div className="flex flex-col">
-        <div className="flex items-center gap-3">
-          {product.mark ? (
-            <img
-              src={product.mark}
-              alt={`${product.name} logo`}
-              width={32}
-              height={32}
-              className="h-8 w-8 shrink-0 rounded-md object-contain"
-            />
-          ) : (
-            <span className="theme-card flex h-9 w-9 shrink-0 items-center justify-center border border-accent/30 bg-accent-soft text-accent">
-              <Icon size={20} />
-            </span>
-          )}
-          <div>
-            <h3 className="font-mono text-xl font-medium tracking-tight text-ink">{product.name}</h3>
-            <p className="text-xs text-faint">{product.role}</p>
-          </div>
-        </div>
-
-        <p className="mt-5 max-w-[48ch] text-sm leading-relaxed text-ink/90 sm:text-base">
-          {product.summary}
-        </p>
-
-        <ul className="mt-6 grid gap-2.5 text-sm text-muted">
-          {product.points.map((pt) => (
-            <li key={pt} className="flex gap-2.5">
-              <ArrowRight size={14} className="mt-1 shrink-0 text-accent" />
-              <span>{pt}</span>
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-6 flex flex-wrap gap-1.5">
-          {product.stack.map((tech) => (
-            <span
-              key={tech}
-              className="rounded border border-line bg-bg px-2 py-0.5 font-mono text-[11px] text-muted"
-            >
-              {tech}
-            </span>
-          ))}
-        </div>
-
-        <div className="mt-auto flex flex-wrap items-center gap-3 pt-7">
-          <a
-            href={product.repo}
-            target="_blank"
-            rel="noreferrer"
-            className="theme-pill inline-flex items-center gap-2 border border-line bg-bg px-4 py-2 text-xs font-medium text-ink transition hover:border-accent hover:text-accent"
-          >
-            <GithubLogo size={15} />
-            <span>View source</span>
-          </a>
-          {product.liveUrl && (
-            <a
-              href={product.liveUrl.href}
-              target="_blank"
-              rel="noreferrer"
-              className="theme-pill inline-flex items-center gap-1.5 bg-accent px-4 py-2 text-xs font-medium text-accent-ink transition hover:opacity-90"
-            >
-              <span>{product.liveUrl.label}</span>
-              <ArrowUpRight size={14} weight="bold" />
-            </a>
-          )}
-        </div>
-      </div>
-
-      {/* Right: Real Screenshot Gallery (when available) + Code Snippet */}
-      <div className="flex flex-col justify-center gap-4">
-        {currentShot && shotSrc ? (
-          <div className="space-y-3">
-            <div className="group relative overflow-hidden rounded-lg border border-line bg-bg">
-              <img
-                src={shotSrc}
-                alt={`${product.name} ${currentShot.label}`}
-                onClick={() =>
-                  onZoomShot(shotSrc, `${product.name} ${currentShot.label}`, currentShot.caption)
-                }
-                className="block w-full cursor-zoom-in object-cover"
-              />
-              <button
-                type="button"
-                onClick={() =>
-                  onZoomShot(shotSrc, `${product.name} ${currentShot.label}`, currentShot.caption)
-                }
-                aria-label={`Zoom ${currentShot.label} screenshot`}
-                className="absolute right-2.5 top-2.5 inline-flex cursor-pointer items-center gap-1 rounded-md border border-line bg-bg/85 px-2 py-1 font-mono text-[10.5px] text-ink opacity-90 backdrop-blur-sm transition hover:border-accent"
-              >
-                <ArrowsOutSimple size={12} />
-                <span>Zoom</span>
-              </button>
-            </div>
-
-            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-xs text-muted">{currentShot.caption}</p>
-              <div className="flex flex-wrap gap-1 shrink-0" role="tablist" aria-label="Product screenshots">
-                {shots.map((shot, idx) => {
-                  const active = idx === shotIdx;
-                  return (
-                    <button
-                      key={shot.label}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => onSelectShot(idx)}
-                      className={`cursor-pointer rounded border px-2 py-1 font-mono text-[10.5px] transition-colors ${
-                        active
-                          ? 'border-accent bg-accent-soft text-accent font-medium'
-                          : 'border-line bg-bg text-faint hover:text-ink'
-                      }`}
-                    >
-                      {shot.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        ) : (
-          <CodeBlock label={product.snippet.label} code={product.snippet.code} />
-        )}
-
-        {currentShot && (
-          <CodeBlock label={product.snippet.label} code={product.snippet.code} />
-        )}
-      </div>
-    </div>
   );
 }
