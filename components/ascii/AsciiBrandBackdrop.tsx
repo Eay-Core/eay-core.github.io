@@ -8,20 +8,18 @@ interface AsciiBrandBackdropProps {
   letterPaths: string[];
 }
 
+// High-res offscreen mask resolution for razor-sharp infinite scroll scaling.
+const MASK_SIZE = 512;
+
 // Crisp density ramps ordered light -> dense.
-const RIBS_RAMP = ['·', ':', '-', '=', '+', '*', '#'];
-const LETTER_RAMP = [':', '=', '+', '*', '#', '%', '@'];
-const AMBIENT_RAMP = [' ', ' ', ' ', '·', ':', '.', '+'];
-// Used strictly during the first-render decode/lock-in animation.
+// Ribs stay slightly lighter/open so the bold E-A-Y monogram letters stand out sharply.
+const RIBS_RAMP = ['·', ':', '-', '=', '+', '*'];
+const LETTER_RAMP = ['=', '+', '*', '#', '%', '@'];
+const AMBIENT_RAMP = [' ', ' ', ' ', '·', ':', '.'];
 const SCRAMBLE_RAMP = ['0', '1', '/', '\\', '|', '+', '*', '#', '%', '@', '='];
 
-// Mask values for sampled cells.
-const CELL_EMPTY = 0;
-const CELL_RIB = 1;
-const CELL_LETTER = 2;
-
 // First-render intro choreography duration (seconds).
-const INTRO_DURATION = 2.1;
+const INTRO_DURATION = 2.0;
 
 interface Palette {
   accentRgb: string;
@@ -73,12 +71,12 @@ function readPalette(theme: 'dark' | 'light' | 'ascii'): Palette {
       accentRgb,
       inkRgb,
       ambientRgb,
-      ribBase: 0.16,
-      ribBoost: 0.28,
-      letterBase: 0.18,
-      letterBoost: 0.28,
-      ambientBase: 0.09,
-      pointerGain: 0.36,
+      ribBase: 0.14,
+      ribBoost: 0.24,
+      letterBase: 0.24,
+      letterBoost: 0.34,
+      ambientBase: 0.08,
+      pointerGain: 0.38,
     };
   }
 
@@ -87,30 +85,29 @@ function readPalette(theme: 'dark' | 'light' | 'ascii'): Palette {
       accentRgb,
       inkRgb,
       ambientRgb,
-      ribBase: 0.26,
-      ribBoost: 0.42,
-      letterBase: 0.3,
-      letterBoost: 0.44,
+      ribBase: 0.22,
+      ribBoost: 0.36,
+      letterBase: 0.38,
+      letterBoost: 0.48,
       ambientBase: 0.12,
-      pointerGain: 0.46,
+      pointerGain: 0.48,
     };
   }
 
-  // Default Obsidian Dark: rich, unmistakable brand presence on the left side.
+  // Default Obsidian Dark: balanced amber ribs + unmistakable bright E-A-Y monogram letters.
   return {
     accentRgb,
     inkRgb,
     ambientRgb,
-    ribBase: 0.22,
-    ribBoost: 0.38,
-    letterBase: 0.24,
-    letterBoost: 0.4,
+    ribBase: 0.2,
+    ribBoost: 0.34,
+    letterBase: 0.34,
+    letterBoost: 0.46,
     ambientBase: 0.085,
     pointerGain: 0.46,
   };
 }
 
-// Fast deterministic hash in [0, 1) per grid cell.
 function cellHash(col: number, row: number): number {
   let n = Math.imul(col, 374761393) + Math.imul(row, 668265263);
   n = (n ^ (n >>> 13)) >>> 0;
@@ -118,19 +115,25 @@ function cellHash(col: number, row: number): number {
   return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
 }
 
-/** Smooth cubic ease-out for crisp decelerating motion. */
 function easeOutCubic(t: number): number {
   const c = Math.max(0, Math.min(1, t));
   return 1 - (1 - c) * (1 - c) * (1 - c);
 }
 
+function easeInOutQuad(t: number): number {
+  const c = Math.max(0, Math.min(1, t));
+  return c < 0.5 ? 2 * c * c : 1 - Math.pow(-2 * c + 2, 2) / 2;
+}
+
 /**
- * Full-viewport fixed ASCII rendering of the official EAY hexagonal monogram
- * (`public/brand/eay-mark.svg`), anchored on the left side of desktop screens
- * so it stays fully visible beside the hero routing card.
+ * Full-viewport animated ASCII brand monogram built from the exact SVG paths
+ * of `public/brand/eay-mark.svg`.
  *
- * First render performs a radial shockwave + ASCII glyph decode lock-in,
- * then settles into calm breathing pulses, shimmer sweeps, and pointer wake.
+ * - Pre-bakes a high-res 512x512 alpha mask so scaling stays razor-sharp
+ *   (especially the negative-space gaps inside the isometric `E`, `A`, and `Y`).
+ * - At the top of the page, sits large and clear on the left side beside the routing card.
+ * - As you scroll down, smoothly expands into a monumental full-viewport sculpture
+ *   gliding toward center with scroll-velocity energy waves.
  */
 export function AsciiBrandBackdrop({ ribsPaths, letterPaths }: AsciiBrandBackdropProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -155,34 +158,68 @@ export function AsciiBrandBackdrop({ ribsPaths, letterPaths }: AsciiBrandBackdro
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     paletteRef.current = readPalette(themeRef.current);
 
-    // Pre-compile exact EAY monogram Path2D objects once.
-    const ribPathObjects = ribsPaths.map((d) => new Path2D(d));
-    const letterPathObjects = letterPaths.map((d) => new Path2D(d));
-
-    // Offscreen mask canvas sampled whenever viewport resizes.
+    // Pre-bake exact EAY monogram into a 512x512 dual-channel alpha lookup table once.
+    // Red channel = hexagonal ribs, Green channel = E / A / Y letters.
     const maskCanvas = document.createElement('canvas');
+    maskCanvas.width = MASK_SIZE;
+    maskCanvas.height = MASK_SIZE;
     const maskCtx = maskCanvas.getContext('2d', { willReadFrequently: true });
+
+    const ribAlpha = new Uint8Array(MASK_SIZE * MASK_SIZE);
+    const letterAlpha = new Uint8Array(MASK_SIZE * MASK_SIZE);
+
+    if (maskCtx) {
+      const scale = MASK_SIZE / 100;
+      maskCtx.clearRect(0, 0, MASK_SIZE, MASK_SIZE);
+      maskCtx.save();
+      maskCtx.scale(scale, scale);
+
+      maskCtx.fillStyle = 'rgb(255, 0, 0)';
+      for (const d of ribsPaths) {
+        maskCtx.fill(new Path2D(d), 'evenodd');
+      }
+
+      maskCtx.globalCompositeOperation = 'lighter';
+      maskCtx.fillStyle = 'rgb(0, 255, 0)';
+      for (const d of letterPaths) {
+        maskCtx.fill(new Path2D(d), 'evenodd');
+      }
+      maskCtx.restore();
+
+      const pixels = maskCtx.getImageData(0, 0, MASK_SIZE, MASK_SIZE).data;
+      for (let i = 0; i < MASK_SIZE * MASK_SIZE; i++) {
+        ribAlpha[i] = pixels[i * 4];
+        letterAlpha[i] = pixels[i * 4 + 1];
+      }
+    }
 
     let width = 0;
     let height = 0;
     let dpr = 1;
-    let cellW = 11;
-    let cellH = 14;
+    let cellW = 8.4;
+    let cellH = 11.2;
     let cols = 0;
     let rows = 0;
-    let mask = new Uint8Array(0);
-    let edgeDist = new Float32Array(0);
     let hashArr = new Float32Array(0);
-    let normXArr = new Float32Array(0);
-    let normYArr = new Float32Array(0);
-    let logoCx = 0;
-    let logoCy = 0;
-    let maxLogoDist = 1;
     let maxScreenDist = 1;
 
-    // Smoothed pointer state in CSS pixels (offscreen when inactive).
+    // Smoothed pointer & scroll states.
     const pointer = { x: -9999, y: -9999, targetX: -9999, targetY: -9999, strength: 0 };
-    let scrollOffset = window.scrollY || 0;
+    let targetScrollP = 0;
+    let smoothScrollP = 0;
+    let scrollEnergy = 0;
+    let lastScrollY = window.scrollY || 0;
+
+    const updateScrollTarget = () => {
+      const sy = window.scrollY || 0;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      targetScrollP = Math.max(0, Math.min(1, sy / maxScroll));
+      const delta = Math.abs(sy - lastScrollY);
+      lastScrollY = sy;
+      if (delta > 0) {
+        scrollEnergy = Math.min(1, scrollEnergy + delta / 420);
+      }
+    };
 
     const buildGrid = () => {
       width = window.innerWidth;
@@ -195,105 +232,27 @@ export function AsciiBrandBackdrop({ ribsPaths, letterPaths }: AsciiBrandBackdro
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Adaptive cell pitch keeps the EAY monogram crisp across viewports.
-      const fontSize = width < 640 ? 9.5 : width < 1280 ? 10.5 : 11.5;
+      // Finer monospace pitch gives ~2x sharper strokes inside the isometric `E`, `A`, and `Y`.
+      const fontSize = width < 640 ? 8.5 : width < 1280 ? 9.5 : 10;
       cellW = Math.round(fontSize * 0.84 * 10) / 10;
-      cellH = Math.round(fontSize * 1.18 * 10) / 10;
+      cellH = Math.round(fontSize * 1.12 * 10) / 10;
       cols = Math.ceil(width / cellW) + 1;
       rows = Math.ceil(height / cellH) + 1;
 
       const total = cols * rows;
-      mask = new Uint8Array(total);
-      edgeDist = new Float32Array(total);
       hashArr = new Float32Array(total);
-      normXArr = new Float32Array(total);
-      normYArr = new Float32Array(total);
-
-      // Position monogram toward the left side on desktop so the entire mark
-      // stays clear of the opaque AsciiRoutingField card on the right.
-      const isDesktop = width >= 1024;
-      const logoSize = isDesktop
-        ? Math.min(width * 0.48, height * 0.78, 660)
-        : Math.min(width * 0.86, height * 0.64, 520);
-
-      logoCx = isDesktop ? Math.max(logoSize * 0.44, width * 0.23) : width * 0.5;
-      logoCy = isDesktop ? height * 0.47 : height * 0.42;
-
-      const offsetX = logoCx - logoSize * 0.5;
-      const offsetY = logoCy - logoSize * 0.5;
-
-      maxLogoDist = Math.max(1, logoSize * 0.52);
-      maxScreenDist = Math.hypot(
-        Math.max(logoCx, width - logoCx),
-        Math.max(logoCy, height - logoCy)
-      );
-
-      // Align the ambient edge vignette with the shifted monogram center.
-      if (vignetteRef.current) {
-        const vx = ((logoCx / Math.max(1, width)) * 100).toFixed(1);
-        const vy = ((logoCy / Math.max(1, height)) * 100).toFixed(1);
-        vignetteRef.current.style.background = `radial-gradient(circle at ${vx}% ${vy}%, transparent 28%, color-mix(in srgb, var(--color-bg) 68%, transparent) 96%)`;
-      }
-
-      if (maskCtx) {
-        maskCanvas.width = cols;
-        maskCanvas.height = rows;
-        maskCtx.clearRect(0, 0, cols, rows);
-
-        // Scale SVG viewBox (0..100) into grid coordinates.
-        const sx = logoSize / (100 * cellW);
-        const sy = logoSize / (100 * cellH);
-        const tx = offsetX / cellW;
-        const ty = offsetY / cellH;
-
-        maskCtx.save();
-        maskCtx.setTransform(sx, 0, 0, sy, tx, ty);
-
-        // Pass 1: Hexagonal ribs in Red channel.
-        maskCtx.fillStyle = 'rgb(255, 0, 0)';
-        for (const p of ribPathObjects) {
-          maskCtx.fill(p, 'evenodd');
-        }
-
-        // Pass 2: E-A-Y monogram letters in Green channel.
-        maskCtx.globalCompositeOperation = 'lighter';
-        maskCtx.fillStyle = 'rgb(0, 255, 0)';
-        for (const p of letterPathObjects) {
-          maskCtx.fill(p, 'evenodd');
-        }
-        maskCtx.restore();
-
-        const img = maskCtx.getImageData(0, 0, cols, rows).data;
-        for (let r = 0; r < rows; r++) {
-          const py = r * cellH;
-          for (let c = 0; c < cols; c++) {
-            const idx = r * cols + c;
-            const px = c * cellW;
-            const o = idx * 4;
-            const red = img[o];
-            const green = img[o + 1];
-
-            // Letters take visual precedence if any edge anti-aliases into both.
-            if (green > 90) {
-              mask[idx] = CELL_LETTER;
-            } else if (red > 90) {
-              mask[idx] = CELL_RIB;
-            } else {
-              mask[idx] = CELL_EMPTY;
-            }
-
-            edgeDist[idx] = Math.hypot(px - logoCx, py - logoCy);
-            hashArr[idx] = cellHash(c, r);
-            normXArr[idx] = Math.max(0, Math.min(1, (px - offsetX) / Math.max(1, logoSize)));
-            normYArr[idx] = Math.max(0, Math.min(1, (py - offsetY) / Math.max(1, logoSize)));
-          }
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          hashArr[r * cols + c] = cellHash(c, r);
         }
       }
+
+      maxScreenDist = Math.hypot(width, height) * 0.85;
 
       const resolvedMono =
         window.getComputedStyle(document.documentElement).getPropertyValue('--font-geist-mono').trim() ||
         'ui-monospace, SFMono-Regular, Menlo, monospace';
-      ctx.font = `500 ${fontSize}px ${resolvedMono}, ui-monospace, SFMono-Regular, Menlo, monospace`;
+      ctx.font = `600 ${fontSize}px ${resolvedMono}, ui-monospace, SFMono-Regular, Menlo, monospace`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
     };
@@ -302,46 +261,80 @@ export function AsciiBrandBackdrop({ ribsPaths, letterPaths }: AsciiBrandBackdro
       const palette = paletteRef.current ?? readPalette(themeRef.current);
       ctx.clearRect(0, 0, width, height);
 
-      // Intro materialization state (0 -> 1 over INTRO_DURATION).
+      // Smooth scroll-linked scale expansion & horizontal glide.
+      smoothScrollP += (targetScrollP - smoothScrollP) * (settled ? 1 : 0.12);
+      scrollEnergy *= settled ? 0 : 0.9;
+
+      const scrollEase = easeInOutQuad(smoothScrollP);
+      const isDesktop = width >= 1024;
+
+      // Hero size stays large enough for razor-sharp E/A/Y; expands into monumental full-viewport backdrop on scroll.
+      const baseSize = isDesktop
+        ? Math.min(width * 0.54, height * 0.86, 760)
+        : Math.min(width * 0.94, height * 0.72, 560);
+      const expandedSize = isDesktop
+        ? Math.max(width * 1.05, height * 1.38)
+        : Math.max(width * 1.55, height * 1.25);
+
+      const introZoom = settled ? 1 : 0.84 + 0.16 * easeOutCubic(Math.min(1, timeSec / 1.35));
+      const logoSize = (baseSize + (expandedSize - baseSize) * scrollEase) * introZoom;
+      const halfLogo = logoSize * 0.5;
+      const invLogo = 1 / Math.max(1, logoSize);
+
+      // Glide smoothly from left hero focus -> centered monumental backdrop while scrolling down.
+      const startCx = isDesktop ? Math.max(baseSize * 0.45, width * 0.25) : width * 0.5;
+      const endCx = width * 0.5;
+      const logoCx = startCx + (endCx - startCx) * scrollEase;
+
+      const startCy = isDesktop ? height * 0.48 : height * 0.44;
+      const endCy = height * 0.5;
+      const logoCy = startCy + (endCy - startCy) * scrollEase + Math.sin(timeSec * 0.5) * 4;
+
+      const offsetX = logoCx - halfLogo;
+      const offsetY = logoCy - halfLogo;
+      const maxLogoDist = halfLogo * 1.04;
+
+      // Keep edge vignette centered on the live monogram position.
+      if (vignetteRef.current) {
+        const vx = ((logoCx / Math.max(1, width)) * 100).toFixed(1);
+        const vy = ((logoCy / Math.max(1, height)) * 100).toFixed(1);
+        const innerStop = (28 + scrollEase * 16).toFixed(1);
+        vignetteRef.current.style.background = `radial-gradient(circle at ${vx}% ${vy}%, transparent ${innerStop}%, color-mix(in srgb, var(--color-bg) 68%, transparent) 98%)`;
+      }
+
+      // First-render intro choreography.
       const introT = settled ? 1 : Math.min(1, timeSec / INTRO_DURATION);
       const introActive = introT < 1;
-
-      // Shockwave expands smoothly across the entire screen on first render.
-      const shockRadius = easeOutCubic(Math.min(1, timeSec / 1.15)) * maxScreenDist * 1.12;
-      const shockFade = Math.max(0, 1 - Math.max(0, timeSec - 0.55) / 1.0);
-
-      // Logo reveal frontier travels outward from hexagon center (faster + snappy).
-      const decodeRadius = easeOutCubic(Math.min(1, timeSec / 1.35)) * maxLogoDist * 1.35;
-
-      // Secondary ignition sweep gliding across E -> A -> Y once locked in.
-      const igniteSweep = ((timeSec - 0.45) / 1.25) * 1.7 - 0.3;
-
-      // Gentle vertical parallax drift tied to page scroll, keeping full hexagon framed.
-      const driftPx = Math.sin(timeSec * 0.45) * 5 - Math.min(scrollOffset * 0.02, 26);
-      const driftRows = Math.round(driftPx / cellH);
+      const shockRadius = easeOutCubic(Math.min(1, timeSec / 1.1)) * maxScreenDist;
+      const shockFade = Math.max(0, 1 - Math.max(0, timeSec - 0.45) / 1.0);
+      const decodeRadius = easeOutCubic(Math.min(1, timeSec / 1.25)) * maxLogoDist * 1.38;
+      const igniteSweep = ((timeSec - 0.4) / 1.15) * 1.7 - 0.3;
 
       // Smooth pointer interpolation.
       pointer.x += (pointer.targetX - pointer.x) * 0.16;
       pointer.y += (pointer.targetY - pointer.y) * 0.16;
       pointer.strength += ((pointer.targetX > -500 ? 1 : 0) - pointer.strength) * 0.08;
 
-      // Steady-state ambient waves (seamlessly fade in after intro completes).
-      const steadyGain = settled ? 1 : easeOutCubic(Math.max(0, (timeSec - 0.9) / 1.0));
-      const pulsePhase = (timeSec * 0.24) % 1.35;
-      const pulseRadius = pulsePhase * maxLogoDist * 1.2;
-      const sweepPos = ((timeSec * 0.16) % 1.9) - 0.35;
-      const breath = 0.5 + 0.5 * Math.sin(timeSec * 0.9);
+      // Living steady-state energy waves (boosted dynamically as you scroll).
+      const steadyGain = settled ? 1 : easeOutCubic(Math.max(0, (timeSec - 0.85) / 0.95));
+      const pulsePhase = (timeSec * (0.26 + scrollEnergy * 0.25)) % 1.35;
+      const pulseRadius = pulsePhase * maxLogoDist * 1.22;
+      const sweepPos = ((timeSec * 0.17) % 1.9) - 0.35;
+      const breath = 0.5 + 0.5 * Math.sin(timeSec * 0.95);
+
+      // Gentle attenuation as logo expands massively behind mid/lower text sections.
+      const depthFade = 1 - scrollEase * 0.22;
 
       for (let r = 0; r < rows; r++) {
-        const srcRow = r - driftRows;
         const drawY = r * cellH + cellH * 0.5;
-        const inLogoBounds = srcRow >= 0 && srcRow < rows;
+        const ny = (drawY - offsetY) * invLogo;
+        const inY = ny >= 0 && ny < 1;
+        const my = inY ? Math.min(MASK_SIZE - 1, (ny * MASK_SIZE) | 0) : 0;
+        const myOffset = my * MASK_SIZE;
 
         for (let c = 0; c < cols; c++) {
           const drawX = c * cellW + cellW * 0.5;
           const idx = r * cols + c;
-          const sampleIdx = inLogoBounds ? srcRow * cols + c : -1;
-          const kind = sampleIdx >= 0 ? mask[sampleIdx] : CELL_EMPTY;
           const h = hashArr[idx];
 
           // Pointer proximity illumination.
@@ -354,31 +347,48 @@ export function AsciiBrandBackdrop({ ribsPaths, letterPaths }: AsciiBrandBackdro
             }
           }
 
-          if (kind === CELL_EMPTY) {
+          // Sample pre-baked 512x512 alpha mask.
+          let isLetter = false;
+          let isRib = false;
+          const nx = (drawX - offsetX) * invLogo;
+          if (inY && nx >= 0 && nx < 1) {
+            const mx = Math.min(MASK_SIZE - 1, (nx * MASK_SIZE) | 0);
+            const mi = myOffset + mx;
+            const lA = letterAlpha[mi];
+            const rA = ribAlpha[mi];
+            // High letter threshold preserves every thin gap inside the isometric `E`, `A`, and `Y`.
+            if (lA >= 150) {
+              isLetter = true;
+            } else if (rA >= 145 && lA < 60) {
+              isRib = true;
+            }
+          }
+
+          if (!isLetter && !isRib) {
             const worldDist = Math.hypot(drawX - logoCx, drawY - logoCy);
 
-            // First-render shockwave flash across the background field.
             let introWave = 0;
             if (introActive && shockFade > 0.01) {
               const sd = Math.abs(worldDist - shockRadius);
-              if (sd < 72) {
-                const sw = 1 - sd / 72;
+              if (sd < 76) {
+                const sw = 1 - sd / 76;
                 introWave = sw * sw * shockFade;
               }
             }
 
-            if (introWave < 0.08 && pGlow < 0.06 && h < 0.62) continue;
+            if (introWave < 0.08 && pGlow < 0.06 && h < 0.72) continue;
 
-            // Ambient field gently wakes behind the shockwave on first render.
-            const ambientVisible = settled ? 1 : Math.max(0, Math.min(1, (shockRadius - worldDist + 100) / 140));
+            const ambientVisible = settled
+              ? 1
+              : Math.max(0, Math.min(1, (shockRadius - worldDist + 100) / 140));
             const waveAmbient =
-              0.5 + 0.5 * Math.sin(timeSec * 0.8 + c * 0.22 + r * 0.18 + h * 6.2831);
+              0.5 + 0.5 * Math.sin(timeSec * 0.8 + c * 0.2 + r * 0.18 + h * 6.2831);
             const alpha =
               palette.ambientBase * (0.35 + 0.65 * waveAmbient) * ambientVisible +
-              pGlow * palette.pointerGain * 0.6 +
+              pGlow * palette.pointerGain * 0.58 +
               introWave * 0.52;
 
-            if (alpha < 0.025) continue;
+            if (alpha < 0.028) continue;
 
             let glyph = '·';
             if (introWave > 0.35) {
@@ -401,118 +411,108 @@ export function AsciiBrandBackdrop({ ribsPaths, letterPaths }: AsciiBrandBackdro
 
             ctx.fillStyle =
               introWave > 0.25 || pGlow > 0.22
-                ? `rgba(${palette.accentRgb}, ${Math.min(0.85, alpha).toFixed(3)})`
+                ? `rgba(${palette.accentRgb}, ${Math.min(0.88, alpha).toFixed(3)})`
                 : `rgba(${palette.ambientRgb}, ${alpha.toFixed(3)})`;
             ctx.fillText(glyph, drawX, drawY);
             continue;
           }
 
-          // Active EAY monogram cell (hexagonal rib OR E-A-Y letter).
-          const dist = edgeDist[sampleIdx];
-          const nx = normXArr[sampleIdx];
-          const ny = normYArr[sampleIdx];
+          // Active EAY monogram cell (hexagonal rib OR crisp E-A-Y letter).
+          const dist = Math.hypot(drawX - logoCx, drawY - logoCy);
 
           // Per-cell radial decode progress during first render.
           const cellRevealThreshold = dist + (h - 0.5) * 90;
-          if (!settled && cellRevealThreshold > decodeRadius + 120) {
-            continue;
-          }
+          if (!settled && cellRevealThreshold > decodeRadius + 125) continue;
 
-          // Decode state: 0 = fresh scrambling edge, 1 = fully locked crisp monogram.
           const lockProgress = settled
             ? 1
-            : Math.max(0, Math.min(1, (decodeRadius + 120 - cellRevealThreshold) / 145));
+            : Math.max(0, Math.min(1, (decodeRadius + 125 - cellRevealThreshold) / 145));
           const isDecoding = lockProgress < 0.99;
+          const snapFlash = isDecoding ? Math.sin(lockProgress * Math.PI) * 0.9 : 0;
 
-          // Bright ignition flash right as each cell snaps into place.
-          const snapFlash = isDecoding
-            ? Math.sin(lockProgress * Math.PI) * 0.9
-            : 0;
-
-          // Secondary diagonal ignition sheen right after decode.
           let igniteGlow = 0;
           if (introActive && igniteSweep > -0.25 && igniteSweep < 1.6) {
             const ig = nx * 0.72 + ny * 0.48;
-            const igDelta = Math.abs(ig - igniteSweep);
-            igniteGlow = Math.max(0, 1 - igDelta / 0.18);
+            igniteGlow = Math.max(0, 1 - Math.abs(ig - igniteSweep) / 0.18);
           }
 
-          // Steady radial pulse ring + diagonal sheen wave.
+          // Steady radial pulse + diagonal sheen + scroll velocity energy surge.
           const ringDelta = Math.abs(dist - pulseRadius);
-          const ringGlow = Math.max(0, 1 - ringDelta / 78) * steadyGain;
+          const ringGlow = Math.max(0, 1 - ringDelta / (80 + scrollEase * 60)) * steadyGain;
           const ringEnergy = ringGlow * ringGlow;
 
           const diag = nx * 0.72 + ny * 0.48;
-          const sheenDelta = Math.abs(diag - sweepPos);
-          const sheenEnergy = Math.max(0, 1 - sheenDelta / 0.14) * steadyGain;
+          const sheenEnergy = Math.max(0, 1 - Math.abs(diag - sweepPos) / 0.14) * steadyGain;
 
-          // Gentle per-cell shimmer so settled characters feel alive.
           const twinkle = 0.5 + 0.5 * Math.sin(timeSec * (1.2 + h * 2.1) + h * 31.4);
-          const shimmerStep = twinkle > 0.9 ? 1 : twinkle < 0.08 ? -1 : 0;
+          const shimmerStep = twinkle > 0.92 ? 1 : twinkle < 0.08 ? -1 : 0;
 
           const energy = Math.min(
             1,
-            0.22 +
-              breath * 0.12 +
+            0.25 +
+              breath * 0.1 +
               ringEnergy * 0.72 +
-              sheenEnergy * 0.58 +
+              sheenEnergy * 0.55 +
+              scrollEnergy * 0.42 +
               igniteGlow * 0.75 +
-              snapFlash * 0.8 +
+              snapFlash * 0.85 +
               pGlow * 0.95
           );
 
           let glyph: string;
-          if (isDecoding && lockProgress < 0.76) {
-            // Matrix/ASCII decode lock-in scramble.
+          if (isDecoding && lockProgress < 0.72) {
             const sIdx =
               Math.floor(timeSec * 24 + h * SCRAMBLE_RAMP.length + c * 0.7 + r * 0.4) %
               SCRAMBLE_RAMP.length;
             glyph = SCRAMBLE_RAMP[sIdx];
-          } else if (kind === CELL_RIB) {
-            const rampIdx = Math.max(
-              0,
-              Math.min(
-                RIBS_RAMP.length - 1,
-                Math.round(energy * (RIBS_RAMP.length - 1) + shimmerStep * 0.6)
-              )
-            );
-            glyph = RIBS_RAMP[rampIdx];
-          } else {
+          } else if (isLetter) {
             const rampIdx = Math.max(
               0,
               Math.min(
                 LETTER_RAMP.length - 1,
-                Math.round(energy * (LETTER_RAMP.length - 1) + shimmerStep * 0.5)
+                Math.round(energy * (LETTER_RAMP.length - 1) + shimmerStep * 0.4)
               )
             );
             glyph = LETTER_RAMP[rampIdx];
+          } else {
+            const rampIdx = Math.max(
+              0,
+              Math.min(
+                RIBS_RAMP.length - 1,
+                Math.round(energy * (RIBS_RAMP.length - 1) + shimmerStep * 0.5)
+              )
+            );
+            glyph = RIBS_RAMP[rampIdx];
           }
 
-          if (kind === CELL_RIB) {
-            const alpha = Math.min(
-              0.96,
-              (palette.ribBase + energy * palette.ribBoost + pGlow * palette.pointerGain) *
-                Math.max(0.28, lockProgress) +
-                snapFlash * 0.25
-            );
-            ctx.fillStyle = `rgba(${palette.accentRgb}, ${alpha.toFixed(3)})`;
-            ctx.fillText(glyph, drawX, drawY);
-          } else {
+          if (isLetter) {
             const alpha = Math.min(
               0.98,
-              (palette.letterBase + energy * palette.letterBoost + pGlow * palette.pointerGain) *
-                Math.max(0.32, lockProgress) +
-                snapFlash * 0.25
+              ((palette.letterBase + energy * palette.letterBoost + pGlow * palette.pointerGain) *
+                Math.max(0.35, lockProgress) +
+                snapFlash * 0.25) *
+                depthFade
             );
             const useAccent =
               isDecoding ||
               igniteGlow > 0.55 ||
-              pGlow > 0.52 ||
+              pGlow > 0.5 ||
               ringEnergy > 0.82 ||
-              sheenEnergy > 0.86;
+              sheenEnergy > 0.86 ||
+              scrollEnergy > 0.65;
             ctx.fillStyle = useAccent
               ? `rgba(${palette.accentRgb}, ${alpha.toFixed(3)})`
               : `rgba(${palette.inkRgb}, ${alpha.toFixed(3)})`;
+            ctx.fillText(glyph, drawX, drawY);
+          } else {
+            const alpha = Math.min(
+              0.92,
+              ((palette.ribBase + energy * palette.ribBoost + pGlow * palette.pointerGain) *
+                Math.max(0.28, lockProgress) +
+                snapFlash * 0.22) *
+                depthFade
+            );
+            ctx.fillStyle = `rgba(${palette.accentRgb}, ${alpha.toFixed(3)})`;
             ctx.fillText(glyph, drawX, drawY);
           }
         }
@@ -520,14 +520,18 @@ export function AsciiBrandBackdrop({ ribsPaths, letterPaths }: AsciiBrandBackdro
     };
 
     buildGrid();
+    updateScrollTarget();
+    smoothScrollP = targetScrollP;
     drawFrame(reducedMotion ? INTRO_DURATION : 0, reducedMotion);
+
     redrawRef.current = () => {
       if (reducedMotion) {
         drawFrame(INTRO_DURATION, true);
       }
     };
 
-    // Subtle pointer & scroll listeners (passive so scrolling stays silky).
+    const startTime = performance.now();
+
     const onPointerMove = (e: PointerEvent) => {
       pointer.targetX = e.clientX;
       pointer.targetY = e.clientY;
@@ -537,16 +541,18 @@ export function AsciiBrandBackdrop({ ribsPaths, letterPaths }: AsciiBrandBackdro
       pointer.targetY = -9999;
     };
     const onScroll = () => {
-      scrollOffset = window.scrollY || 0;
-      if (reducedMotion) drawFrame(INTRO_DURATION, true);
+      updateScrollTarget();
+      if (reducedMotion) {
+        smoothScrollP = targetScrollP;
+        drawFrame(INTRO_DURATION, true);
+      }
     };
     let resizeRaf = 0;
-    const startTime = performance.now();
-
     const onResize = () => {
       window.cancelAnimationFrame(resizeRaf);
       resizeRaf = window.requestAnimationFrame(() => {
         buildGrid();
+        updateScrollTarget();
         drawFrame(
           reducedMotion ? INTRO_DURATION : (performance.now() - startTime) * 0.001,
           reducedMotion
@@ -559,7 +565,6 @@ export function AsciiBrandBackdrop({ ribsPaths, letterPaths }: AsciiBrandBackdro
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
 
-    // If user prefers reduced motion, keep crisp settled static frame only.
     if (reducedMotion) {
       return () => {
         redrawRef.current = null;
@@ -571,7 +576,6 @@ export function AsciiBrandBackdrop({ ribsPaths, letterPaths }: AsciiBrandBackdro
       };
     }
 
-    // Throttled ~30 FPS animation loop; pauses automatically when tab is hidden.
     let rafId = 0;
     let lastDraw = 0;
     const frameInterval = 1000 / 30;
@@ -602,13 +606,12 @@ export function AsciiBrandBackdrop({ ribsPaths, letterPaths }: AsciiBrandBackdro
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
     >
       <canvas ref={canvasRef} className="block h-full w-full" />
-      {/* Dynamic edge vignette updated to match the left-anchored monogram */}
       <div
         ref={vignetteRef}
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(circle at 23% 47%, transparent 28%, color-mix(in srgb, var(--color-bg) 68%, transparent) 96%)',
+            'radial-gradient(circle at 25% 48%, transparent 28%, color-mix(in srgb, var(--color-bg) 68%, transparent) 98%)',
         }}
       />
     </div>
