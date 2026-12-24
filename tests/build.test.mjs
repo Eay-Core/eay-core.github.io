@@ -4,6 +4,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 
 const html = readFileSync(new URL('../out/index.html', import.meta.url), 'utf8');
+const releases = JSON.parse(
+  readFileSync(new URL('../lib/release-data.json', import.meta.url), 'utf8')
+);
 
 test('no em or en dashes in visible copy', () => {
   const text = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ');
@@ -27,10 +30,11 @@ test('in-page anchors point at sections that exist', () => {
   }
 });
 
-test('mentions all 8 existing EAY products and uses direct download links instead of git clone', () => {
+test('mentions all 9 existing EAY products and uses direct download links instead of git clone', () => {
   for (const name of [
     'eay-core',
     'eay-workspace',
+    'eay-notch',
     'eay-code',
     'eay-battle',
     'eayui',
@@ -42,7 +46,16 @@ test('mentions all 8 existing EAY products and uses direct download links instea
   }
   assert.ok(html.includes('workspace-chat-dark.png'), 'missing real workspace screenshot in product detail');
   assert.ok(!html.includes('git clone'), 'found git clone in landing page copy');
-  assert.ok(html.includes('/releases/download/v0.9.1/EAY.Workspace_0.9.1_aarch64.dmg'), 'missing direct eay-workspace macOS download link');
+});
+
+test('shows the synced version of every product and the direct workspace downloads', () => {
+  for (const [id, { version }] of Object.entries(releases)) {
+    if (version) assert.ok(html.includes(`>${version}<`), `missing ${id} ${version}`);
+  }
+  assert.ok(releases.workspace.downloads.length > 0);
+  for (const { href } of releases.workspace.downloads) {
+    assert.ok(html.includes(`href="${href}"`), `missing download link ${href}`);
+  }
 });
 
 test('renders default dark theme and interactive failover controls', () => {
@@ -54,12 +67,12 @@ test('renders default dark theme and interactive failover controls', () => {
 });
 
 test('includes README preview switcher and clean static README data', () => {
-  assert.ok(html.includes('Preview mode'), 'missing Screenshots/README preview mode switcher');
-  assert.ok(html.includes('README.md'), 'missing README.md tab label');
+  assert.ok(/role="tab"[^>]*>Screenshots</.test(html), 'missing Screenshots tab');
+  assert.ok(/role="tab"[^>]*>README</.test(html), 'missing README tab');
   const readmesSrc = readFileSync(new URL('../lib/readmes.ts', import.meta.url), 'utf8');
   assert.ok(!/[—–]/.test(readmesSrc), 'found em/en dash in lib/readmes.ts');
   assert.ok(!/git clone/i.test(readmesSrc), 'found git clone in lib/readmes.ts');
-  for (const id of ['workspace', 'core', 'code', 'battle', 'eayui', 'sweep', 'scraper', 'scrapy']) {
+  for (const id of ['workspace', 'core', 'notch', 'code', 'battle', 'eayui', 'sweep', 'scraper', 'scrapy']) {
     assert.ok(readmesSrc.includes(`${id}: {`), `missing README entry for ${id}`);
   }
 });

@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "sync": "node scripts/sync-releases.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "npx serve out",

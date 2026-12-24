@@ -1,7 +1,8 @@
 'use client';
 
-import { Fragment, useMemo, useState, type ReactNode } from 'react';
-import { ArrowUpRight, Check, Copy, FileText } from '@phosphor-icons/react';
+import { Fragment, useMemo, type ReactNode } from 'react';
+import { ArrowUpRight } from '@phosphor-icons/react';
+import { CodeBlock } from '@/components/CodeBlock';
 
 interface ReadmePreviewProps {
   filename: string;
@@ -198,72 +199,11 @@ function renderInline(text: string): ReactNode[] {
   });
 }
 
-function ReadmeCodeBlock({ lang, code }: { lang: string; code: string }) {
-  const [copied, setCopied] = useState(false);
-
-  const onCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1400);
-    } catch {
-      // Clipboard may be unavailable in restricted contexts.
-    }
-  };
-
-  return (
-    <div className="my-3 w-full max-w-full overflow-hidden rounded-lg border border-line bg-bg">
-      <div className="flex items-center justify-between border-b border-line bg-raised/60 px-3 py-1.5">
-        <span className="font-mono text-[10.5px] uppercase tracking-wider text-faint">
-          {lang}
-        </span>
-        <button
-          type="button"
-          onClick={onCopy}
-          aria-label="Copy snippet"
-          className="inline-flex cursor-pointer items-center gap-1 font-mono text-[10.5px] text-faint transition hover:text-ink"
-        >
-          {copied ? <Check size={12} className="text-ok" /> : <Copy size={12} />}
-          <span>{copied ? 'Copied' : 'Copy'}</span>
-        </button>
-      </div>
-      <pre className="w-full max-w-full overflow-x-auto p-3 font-mono text-[12px] leading-relaxed text-ink">
-        <code>{code}</code>
-      </pre>
-    </div>
-  );
-}
-
 export function ReadmePreview({ filename, sourceUrl, markdown }: ReadmePreviewProps) {
   const blocks = useMemo(() => parseMarkdown(markdown), [markdown]);
 
   return (
-    <div className="min-w-0 w-full max-w-full overflow-hidden rounded-xl border border-line bg-surface">
-      {/* Document chrome header */}
-      <div className="flex items-center justify-between gap-3 border-b border-line bg-raised/70 px-4 py-2.5">
-        <div className="flex min-w-0 items-center gap-2 font-mono text-xs text-ink">
-          <FileText size={14} className="shrink-0 text-accent" />
-          <span className="truncate font-medium">{filename}</span>
-        </div>
-        <a
-          href={sourceUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] text-faint transition hover:text-ink"
-        >
-          <span>Source</span>
-          <ArrowUpRight size={12} />
-        </a>
-      </div>
-
-      {/* Strictly bounded scrollable viewport: never overlaps left rail or sections below */}
-      <div className="relative">
-        <div
-          tabIndex={0}
-          aria-label={`${filename} preview`}
-          className="max-h-[min(460px,54vh)] w-full max-w-full overflow-y-auto overflow-x-hidden px-5 py-5 sm:px-6"
-        >
-          <div className="min-w-0 space-y-3 text-[13.5px] leading-relaxed text-muted">
+    <div className="min-w-0 space-y-4 leading-relaxed text-muted">
             {blocks.map((block, idx) => {
               switch (block.type) {
                 case 'heading': {
@@ -271,7 +211,7 @@ export function ReadmePreview({ filename, sourceUrl, markdown }: ReadmePreviewPr
                     return (
                       <h4
                         key={idx}
-                        className="border-b border-line pb-2 text-lg font-semibold tracking-tight text-ink"
+                        className="text-xl font-medium tracking-[-0.02em] text-ink"
                       >
                         {renderInline(block.text)}
                       </h4>
@@ -281,14 +221,14 @@ export function ReadmePreview({ filename, sourceUrl, markdown }: ReadmePreviewPr
                     return (
                       <h5
                         key={idx}
-                        className="pt-2 text-sm font-semibold tracking-tight text-ink"
+                        className="pt-5 text-[17px] font-medium tracking-[-0.01em] text-ink"
                       >
                         {renderInline(block.text)}
                       </h5>
                     );
                   }
                   return (
-                    <h6 key={idx} className="pt-1 text-xs font-semibold uppercase tracking-wide text-faint">
+                    <h6 key={idx} className="pt-2 font-medium text-ink">
                       {renderInline(block.text)}
                     </h6>
                   );
@@ -303,7 +243,7 @@ export function ReadmePreview({ filename, sourceUrl, markdown }: ReadmePreviewPr
                   return (
                     <blockquote
                       key={idx}
-                      className="border-l-2 border-accent/60 bg-bg/60 py-2 pl-3.5 pr-3 text-[13px] text-muted"
+                      className="border-l border-faint pl-5 text-ink"
                     >
                       {renderInline(block.text)}
                     </blockquote>
@@ -311,7 +251,7 @@ export function ReadmePreview({ filename, sourceUrl, markdown }: ReadmePreviewPr
                 case 'hr':
                   return <hr key={idx} className="my-4 border-line" />;
                 case 'code':
-                  return <ReadmeCodeBlock key={idx} lang={block.lang} code={block.code} />;
+                  return <CodeBlock key={idx} label={block.lang} code={block.code} />;
                 case 'list': {
                   const Tag = block.ordered ? 'ol' : 'ul';
                   return (
@@ -333,13 +273,13 @@ export function ReadmePreview({ filename, sourceUrl, markdown }: ReadmePreviewPr
                   return (
                     <div
                       key={idx}
-                      className="my-3 w-full max-w-full overflow-x-auto rounded-lg border border-line"
+                      className="overflow-x-auto"
                     >
-                      <table className="w-full min-w-[420px] border-collapse text-left text-xs">
+                      <table className="w-full min-w-[420px] border-collapse text-left text-sm">
                         <thead>
-                          <tr className="border-b border-line bg-raised/70 text-ink">
+                          <tr className="border-b border-line text-faint">
                             {block.headers.map((header, hIdx) => (
-                              <th key={hIdx} className="whitespace-nowrap px-3 py-2 font-medium">
+                              <th key={hIdx} className="whitespace-nowrap py-2.5 pr-6 font-normal">
                                 {renderInline(header)}
                               </th>
                             ))}
@@ -347,9 +287,9 @@ export function ReadmePreview({ filename, sourceUrl, markdown }: ReadmePreviewPr
                         </thead>
                         <tbody className="divide-y divide-line">
                           {block.rows.map((row, rIdx) => (
-                            <tr key={rIdx} className="bg-bg/40">
+                            <tr key={rIdx}>
                               {row.map((cell, cIdx) => (
-                                <td key={cIdx} className="px-3 py-2 align-top text-muted">
+                                <td key={cIdx} className="py-2.5 pr-6 align-top">
                                   {renderInline(cell)}
                                 </td>
                               ))}
@@ -361,15 +301,10 @@ export function ReadmePreview({ filename, sourceUrl, markdown }: ReadmePreviewPr
                   );
               }
             })}
-          </div>
-          {/* Bottom spacer so last line clears the fade gradient */}
-          <div className="h-6" aria-hidden="true" />
-        </div>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-surface to-transparent"
-        />
-      </div>
+      <a href={sourceUrl} target="_blank" rel="noreferrer" className="text-link pt-4">
+        Read the full {filename} on GitHub
+        <ArrowUpRight size={13} />
+      </a>
     </div>
   );
 }

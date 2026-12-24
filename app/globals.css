@@ -8,57 +8,47 @@
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 
-  --color-bg: #090b0f;
-  --color-surface: #0f1218;
-  --color-raised: #151922;
-  --color-line: #232936;
-  --color-ink: #ebe7dc;
-  --color-muted: #9aa1b2;
-  --color-faint: #676f82;
-  --color-accent: #e0a458;
-  --color-accent-ink: #090b0f;
-  --color-accent-soft: #1d1912;
-  --color-ok: #5ec48e;
-  --color-warn: #e07a5f;
+  --color-bg: #0b0b0c;
+  --color-surface: #121213;
+  --color-raised: #1a1a1b;
+  --color-line: #262627;
+  --color-ink: #f3f1ec;
+  --color-muted: #a5a39e;
+  --color-faint: #817f7a;
+  --color-accent: #dda45c;
+  --color-ok: #6fbf94;
+  --color-warn: #df8468;
 }
 
-/* 1. Minimalist Obsidian Dark theme (default) */
+/* 1. Dark (default). Neutral graphite; amber only marks what is active. */
 :root,
 html[data-theme='dark'] {
   color-scheme: dark;
-  --color-bg: #0a0b0e;
-  --color-surface: #101217;
-  --color-raised: #171a22;
-  --color-line: #212530;
-  --color-ink: #f1efe9;
-  --color-muted: #989eae;
-  --color-faint: #676d7e;
-  --color-accent: #e0a458;
-  --color-accent-ink: #0a0b0e;
-  --color-accent-soft: #1b1711;
-  --color-ok: #5ec48e;
-  --color-warn: #e07a5f;
-  --radius-card: 12px;
-  --radius-pill: 9999px;
+  --color-bg: #0b0b0c;
+  --color-surface: #121213;
+  --color-raised: #1a1a1b;
+  --color-line: #262627;
+  --color-ink: #f3f1ec;
+  --color-muted: #a5a39e;
+  --color-faint: #817f7a;
+  --color-accent: #dda45c;
+  --color-ok: #6fbf94;
+  --color-warn: #df8468;
 }
 
-/* 2. Minimalist Alabaster Light theme */
+/* 2. Light. */
 html[data-theme='light'] {
   color-scheme: light;
-  --color-bg: #fafaf8;
+  --color-bg: #fafaf9;
   --color-surface: #ffffff;
-  --color-raised: #f2f1ec;
-  --color-line: #e4e2dc;
-  --color-ink: #141518;
-  --color-muted: #555863;
-  --color-faint: #848794;
-  --color-accent: #b45309;
-  --color-accent-ink: #ffffff;
-  --color-accent-soft: #fef6eb;
+  --color-raised: #f1f0ee;
+  --color-line: #e3e2df;
+  --color-ink: #161615;
+  --color-muted: #55534f;
+  --color-faint: #716f6a;
+  --color-accent: #a9500b;
   --color-ok: #15803d;
-  --color-warn: #be123c;
-  --radius-card: 12px;
-  --radius-pill: 9999px;
+  --color-warn: #b93a1c;
 }
 
 html {
@@ -74,19 +64,37 @@ html[data-theme='light'] body {
   font-family: var(--font-sans);
 }
 
-.theme-card {
-  border-radius: var(--radius-card);
-  transition: background-color 220ms ease, border-color 220ms ease, border-radius 220ms ease;
+@utility section {
+  @apply mx-auto max-w-6xl scroll-mt-16 px-5 py-24 sm:px-8 md:py-28;
+}
+@utility section-title {
+  @apply text-balance text-4xl font-medium leading-[1.04] tracking-[-0.035em] md:text-[3.5rem];
+}
+@utility section-lead {
+  @apply mt-5 max-w-[52ch] text-pretty text-base leading-relaxed text-muted md:text-lg;
+}
+@utility btn {
+  @apply inline-flex items-center gap-2 rounded-[10px] px-4 py-2.5 text-sm font-medium transition duration-200 active:scale-[0.98];
+}
+@utility btn-primary {
+  @apply btn bg-ink text-bg hover:opacity-85;
+}
+@utility btn-quiet {
+  @apply btn border border-line text-ink hover:border-faint hover:bg-surface;
+}
+@utility text-link {
+  @apply inline-flex items-center gap-1 text-sm text-muted transition-colors duration-200 hover:text-ink;
 }
 
-.theme-pill {
-  border-radius: var(--radius-pill);
-  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, border-radius 180ms ease;
+/* Thin scrollbars: the default ones on Windows cut through code blocks. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
 }
 
 ::selection {
   background: var(--color-accent);
-  color: var(--color-accent-ink);
+  color: var(--color-bg);
 }
 
 :focus-visible {

@@ -1,0 +1,40 @@
+{
+  "workspace": {
+    "repo": "nannndev/eay-workspace",
+    "downloads": [
+      { "label": "macOS", "meta": "Apple Silicon", "match": "_aarch64\\.dmg$" },
+      { "label": "macOS", "meta": "Intel", "match": "_x64\\.dmg$" },
+      { "label": "Windows", "meta": "x64", "match": "_x64-setup\\.exe$" },
+      { "label": "Linux", "meta": "AppImage", "match": "_amd64\\.AppImage$" }
+    ]
+  },
+  "core": {
+    "repo": "Eay-Core/eay-core",
+    "downloads": [
+      { "label": "macOS", "meta": "Universal", "match": "-universal-apple-darwin$" },
+      { "label": "Windows", "meta": "x64", "match": "-x86_64-pc-windows-msvc\\.exe$" },
+      { "label": "Linux", "meta": "x64 musl", "match": "-x86_64-unknown-linux-musl$" },
+      { "label": "Linux", "meta": "ARM64", "match": "-aarch64-unknown-linux-musl$" }
+    ]
+  },
+  "notch": {
+    "repo": "Eay-Core/eay-notch",
+    "downloads": [
+      { "label": "macOS", "meta": "Apple Silicon", "match": "-macos-arm64\\.zip$" },
+      { "label": "Windows", "meta": "x64", "match": "-windows-x64\\.zip$" }
+    ]
+  },
+  "code": { "repo": "Eay-Core/eay-code", "downloads": [] },
+  "battle": { "repo": "nannndev/eay-battle", "downloads": [] },
+  "eayui": { "repo": "Eay-Core/eayui", "downloads": [], "readmeFacts": ["components", "icons"] },
+  "sweep": {
+    "repo": "Eay-Core/eay-sweep",
+    "downloads": [
+      { "label": "macOS", "meta": "Apple Silicon", "match": "-macos-arm64\\.zip$" },
+      { "label": "Windows", "meta": "x64", "match": "-windows-x64-setup\\.exe$" },
+      { "label": "Linux", "meta": "x64", "match": "-linux-x64\\.tar\\.gz$" }
+    ]
+  },
+  "scraper": { "repo": "Eay-Core/eay-engine-scraper", "downloads": [] },
+  "scrapy": { "repo": "Eay-Core/eay-scrapy", "downloads": [] }
+}

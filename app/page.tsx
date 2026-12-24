@@ -1,4 +1,4 @@
-import { AsciiBrandBackdrop } from '@/components/ascii/AsciiBrandBackdrop';
+import { AsciiMonogram } from '@/components/ascii/AsciiMonogram';
 import { EAY_MARK_PATHS } from '@/components/EayMark';
 import { CapabilitiesSection } from '@/components/sections/CapabilitiesSection';
 import { CommunitySection, FooterSection } from '@/components/sections/CommunityFooter';
@@ -12,12 +12,15 @@ import { WorksWithSection } from '@/components/sections/WorksWithSection';
 export default function Home() {
   return (
     <>
-      <AsciiBrandBackdrop
-        ribsPaths={EAY_MARK_PATHS.ribs}
-        letterPaths={EAY_MARK_PATHS.letters}
-      />
+      <a
+        href="#main"
+        className="btn-primary sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-40"
+      >
+        Skip to content
+      </a>
+      <AsciiMonogram ribsPaths={EAY_MARK_PATHS.ribs} letterPaths={EAY_MARK_PATHS.letters} />
       <Navbar />
-      <main className="relative z-10">
+      <main id="main" className="relative z-10">
         <HeroSection />
         <ProductsSection />
         <WorksWithSection />
@@ -26,9 +29,7 @@ export default function Home() {
         <InstallSection />
         <CommunitySection />
       </main>
-      <div className="relative z-10">
-        <FooterSection />
-      </div>
+      <FooterSection />
     </>
   );
 }

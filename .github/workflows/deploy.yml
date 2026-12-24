@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Picks up new product releases without a commit here.
+  schedule:
+    - cron: '17 */6 * * *'
 
 permissions:
   contents: read
@@ -24,6 +27,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run sync
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - run: npm run lint
       - run: npm run build
       - run: npm test

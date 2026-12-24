@@ -2,7 +2,7 @@
 // for eay-scrapy, which has no README.md yet).
 // Enforced by tests/build.test.mjs: keep copy free of em/en dashes and clone commands.
 
-import type { ProductId } from '@/lib/content';
+import { EAYUI_FACTS, EAYUI_VERSION, type ProductId } from '@/lib/content';
 
 export interface ProductReadme {
   filename: string;
@@ -16,7 +16,7 @@ export const PRODUCT_READMES: Record<ProductId, ProductReadme> = {
     sourceUrl: 'https://github.com/nannndev/eay-workspace/blob/main/README.md',
     markdown: `# EAY Workspace
 
-**Agentic AI Workspace, Project Mission Control & Gateway Control Plane** for [eay-core](https://github.com/Eay-Core/eay-core) (cross-platform macOS, Windows, and Linux desktop app with bundled \`eay-core\` sidecar, or static React SPA).
+**Agentic AI Workspace, Project Mission Control & Gateway Control Plane** for [eay-core](https://github.com/Eay-Core/eay-core) (cross-platform macOS, Windows, and Linux desktop app that finds, starts, or installs the shared \`eay-core\` on your computer, or static React SPA).
 
 Chat and vibe-code against any model, combo, agent, or team; plan and execute **Agentic Project Tasks** with Kanban, List, and Topological DAG Dependency Graphs; inspect live tool calls and subagent trees; review agent diffs through a built-in **Review Gate**; install skills; and manage providers, OAuth accounts, virtual keys, MCP servers, and multi-repo GitHub workspaces.
 
@@ -69,6 +69,7 @@ It exposes a single local, OpenAI-, Anthropic-, and Responses-compatible endpoin
 | :--- | :--- |
 | **eay-core** | Local Rust runtime (routing engine, OAuth/API providers, MCP host, agents, skills, workspace APIs). Ships the \`eay-gateway\` daemon binary and \`eay-gateway-core\` crate. |
 | **eay-workspace** | Desktop workspace for vibe coding, deep research, multi-agent orchestration, and live preview. |
+| **eay-notch** | Notch for macOS and Windows: watch agents, approve tool calls, and start tasks. |
 | **eay-battle** | Side-by-side multi-model arena and prompt evaluation studio powered by \`eay-core\`. |
 
 ## Key Features
@@ -77,7 +78,8 @@ It exposes a single local, OpenAI-, Anthropic-, and Responses-compatible endpoin
 - **Multi-protocol endpoints:** \`/v1/chat/completions\`, \`/v1/messages\`, \`/v1/responses\`, \`/v1/embeddings\`, \`/v1/images/generations\`, \`/v1/audio/speech\`, \`/v1/audio/transcriptions\`, \`/v1/search\`, and \`/v1/fetch\`.
 - **Smart Routing & Failover:** \`auto\`, \`<alias>/auto\`, custom combos (\`auto/coding\`), priority / round-robin / fill-first account strategies, and automatic quarantine cooldowns after rate limits.
 - **Agents, Skills & Project Tasks:** progressive \`SKILL.md\` loading, \`eay_ask_user\` prompts, agent profiles (\`agent/<name>\`), teams (\`x-eay-team\`), SQLite DAG task engine, and 2-way GitHub Issues sync.
-- **Guardrails & Security:** binds to \`127.0.0.1\`, AES-256-GCM encrypted credentials at rest (\`gateway.key\`), virtual keys (\`gw-sk-...\`) with provider allowlists, rate limits, USD budgets, and manual tool approvals.
+- **Usage per app:** requests, tokens, and cost by the app that sent them (\`x-eay-app\`), so all EAY apps can share one gateway.
+- **Guardrails & Security:** binds to \`127.0.0.1\` by default, AES-256-GCM encrypted credentials at rest (\`gateway.key\`), virtual keys (\`gw-sk-...\`) with provider allowlists, rate limits, USD budgets, and manual tool approvals.
 
 ## Quick Start
 
@@ -108,6 +110,40 @@ claude
 - [Project Tasks](https://github.com/Eay-Core/eay-core/blob/main/docs/tasks.md)
 
 MIT License`,
+  },
+  notch: {
+    filename: 'README.md',
+    sourceUrl: 'https://github.com/Eay-Core/eay-notch/blob/main/README.md',
+    markdown: `# eay-notch
+
+An agentic notch for macOS and Windows, for [eay-core](https://github.com/Eay-Core/eay-core), built in Rust with [eayui](https://github.com/Eay-Core/eayui).
+
+- **Watch:** the notch shows how many agents are running and what each one is doing.
+- **Approve:** when an agent needs permission to run a tool, the notch opens with the full call and Approve / Deny buttons.
+- **Answer:** when an agent has a question, the notch shows it with the suggested answers and room for your own.
+- **Delegate:** click the notch, type a task, and watch the answer as it is written. Tools that write wait for your approval.
+- **Usage:** tokens, requests, and estimated cost by provider, model, and app, plus what is left of your Claude and Codex limits.
+- **Shelf:** drag files onto the notch and send them with AirDrop, or with the share window on Windows. The last 20 copied items are there too.
+- **Tools:** screenshot, terminal, mute, lock, keep the computer awake, and a quick note.
+- **Timer:** focus sessions with short breaks and a longer rest after four of them.
+
+Clipboard history is kept in memory only and skips items that password managers mark as secret.
+
+## Install on macOS
+
+Apple Silicon, macOS 13 or newer. This also installs \`eay-gateway\`, which runs the agents:
+
+\`\`\`sh
+brew install --cask nannndev/tap/eay-notch
+\`\`\`
+
+The app is signed with a Developer ID and notarized by Apple. Apple's Liquid Glass needs macOS 26 or newer; older versions and Windows get a solid panel.
+
+## Install on Windows
+
+Windows 10 or 11, 64-bit. Unpack the zip and start \`eay-notch.exe\`. The app is not signed yet, so Windows warns at the first start: choose **More info**, then **Run anyway**.
+
+If the notch says it is not connected, press **Install eay-gateway**. It downloads the gateway from the eay-core releases and refuses it without the release signature.`,
   },
   code: {
     filename: 'README.md',
@@ -229,7 +265,7 @@ Live rounds call \`/v1/chat/completions\` with \`x-eay-source: battle\` and \`x-
     sourceUrl: 'https://github.com/Eay-Core/eayui/blob/main/README.md',
     markdown: `# eayui
 
-**Pure Rust GPU UI framework and design system for native desktop and WebAssembly: a custom \`wgpu\` engine, 169 documented components, 1,064 icons, and a declarative \`ui!\` macro.**
+**Pure Rust GPU UI framework and design system for native desktop and WebAssembly: a custom \`wgpu\` engine, ${EAYUI_FACTS.components} documented components, ${EAYUI_FACTS.icons} icons, and a declarative \`ui!\` macro.**
 
 Live Interactive WASM Demo: [eay-core.github.io/eayui](https://eay-core.github.io/eayui/)
 
@@ -237,20 +273,20 @@ Built on \`winit\`, \`wgpu\`, \`taffy\`, \`cosmic-text\`, and \`bytemuck\` with 
 
 \`\`\`toml
 [dependencies]
-eayui = "0.20"
+eayui = "${EAYUI_VERSION.match(/\d+\.\d+/)?.[0]}"
 \`\`\`
 
 \`\`\`rust
 use eayui::prelude::*;
 \`\`\`
 
-> **Status:** \`v0.20.0\`, pre-1.0. IME input, async tasks, multi-window, custom fonts, and screen-reader accessibility are not yet implemented.
+> **Status:** \`${EAYUI_VERSION}\`, pre-1.0. IME input, async tasks, multiple windows, custom fonts, and the accessibility tree are in place. iOS and Android run in the simulator and emulator but are not tested on a device yet, and screen readers still need a manual test pass.
 
 ## Highlights
 
 - **Zero-Webview GPU Engine (\`eayui-core\`):** Flat \`Vec<UiNode>\` arena, \`taffy\` Flexbox solver, z-ordered scissor-batched draw passes, six-mode WGSL SDF shader, image, backdrop-blur, and liquid-glass pipelines.
 - **Declarative \`ui!\` Macro (\`eayui-macros\`):** Flutter-style compile-time DSL (\`Column\`, \`Row\`, \`Container\`, \`if\` / \`for\` / \`match\` / \`let\`) with zero runtime cost.
-- **169 Components + 1,064 Icons:** Form controls (48), layout & views (21), navigation (19), overlays & feedback (20), data & display (41), effects & motion (14).
+- **${EAYUI_FACTS.components} Components + ${EAYUI_FACTS.icons} Icons:** Form controls, layout and views, navigation, overlays and feedback, data and display, effects and motion.
 - **Motion & High-Throughput Primitives:** Springs, tweens, \`Animate\`, \`Presence\`, FLIP layout animation, damped scrolling, and \`VirtualList\` (1M+ rows in constant arena nodes).
 - **Theming:** \`EayTheme\` tokens, named presets, density scaling, live cross-fade, and TOML theme files.
 
@@ -291,7 +327,7 @@ The desktop UI uses [eayui](https://github.com/Eay-Core/eayui) from crates.io.
 \`\`\`bash
 cargo test --workspace
 cargo run -p sweep-desktop                 # pick a folder in the header, then Scan
-cargo run -p sweep-desktop -- ~/Developer  # scan a folder right away
+cargo run -p sweep-desktop -- ~/Developer  # open a folder right away
 \`\`\`
 
 ### macOS app bundle
@@ -309,6 +345,8 @@ Grant Full Disk Access under System Settings > Privacy & Security if you want Tr
 - **Duplicates:** Compares files of 1 MB or more in three stages (size, first 8 KB, full BLAKE3 hash), skipping dependency/build folders, \`.git\`, and hard links. Smart Select keeps the oldest or newest copy.
 - **History & Undo:** Records every cleanup in \`history.json\` along with where each item landed in the Trash. Undo restores items without overwriting until the Trash is emptied.
 - **Smart File Filter:** Lists files of 10 MB or more, narrowed by size, age, and type (such as untouched installers).
+- **What Changed:** Shows which folders grew or shrank since an earlier scan. Saved scans open at once.
+- **Excluded Folders:** Never scanned, listed, or cleaned, also by the MCP server.
 - **Drives:** Lists every mounted drive with free space; click any drive to scan it.
 
 ## Packaging

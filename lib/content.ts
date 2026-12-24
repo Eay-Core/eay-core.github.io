@@ -1,15 +1,21 @@
 // Every claim on the site comes from the product READMEs and eay-core docs. Keep it that way:
 // update this file when a product changes, not the components.
+// Versions, download links and eayui's counts are NOT here: scripts/sync-releases.mjs reads them
+// from GitHub into lib/release-data.json before every deploy.
 // Note: avoid em/en dashes in visible copy (enforced by tests/build.test.mjs).
+
+import releaseData from './release-data.json';
 
 export const ORG_URL = 'https://github.com/Eay-Core';
 export const CORE_PUBLIC = true;
 export const DISCORD_URL = 'https://discord.gg/vPPvgH6jAv';
+export const DOCS_URL = 'https://eay-core.github.io/eay-core/';
 export const GATEWAY_URL = 'http://127.0.0.1:20129';
 
 export type ProductId =
   | 'core'
   | 'workspace'
+  | 'notch'
   | 'code'
   | 'battle'
   | 'eayui'
@@ -61,58 +67,26 @@ export interface Product {
   snippet?: { label: string; code: string };
 }
 
-export const HERO_METRICS: { value: string; label: string }[] = [
-  { value: '8', label: 'Open-source tools' },
-  { value: '19', label: 'OAuth logins' },
-  { value: '70+', label: 'API providers' },
-  { value: 'Local', label: 'AES-256-GCM on disk' },
-];
+/** Counts read from the eayui README of the latest release. */
+export const EAYUI_FACTS = releaseData.eayui.facts;
+export const EAYUI_VERSION = releaseData.eayui.version;
 
-export const PRODUCTS: Product[] = [
+/** Hand-written copy. Version and downloads are added from release data below. */
+const PRODUCT_COPY: Omit<Product, 'version' | 'downloads' | 'releasesUrl'>[] = [
   {
     id: 'workspace',
     name: 'eay-workspace',
     role: 'Desktop AI workspace',
     category: 'ai',
     stack: 'Tauri · React',
-    version: 'v0.9.1',
-    summary: 'Desktop IDE and chat client with eay-core bundled inside.',
+    summary: 'Desktop IDE and chat client running on the one eay-core your apps share.',
     points: [
       'Chat, IDE split layout, Project Cortex, and live subagent trees',
       'Kanban tasks, DAG dependency graph, and git worktree review gates',
-      'Built-in MCP manager, skills, media/PDF output, and auto-updates',
+      'Built-in MCP manager, skills, usage per app, and auto-updates',
     ],
     repo: 'https://github.com/nannndev/eay-workspace',
-    releasesUrl: 'https://github.com/nannndev/eay-workspace/releases/latest',
-    downloads: [
-      {
-        label: 'macOS',
-        meta: 'Apple Silicon',
-        href: 'https://github.com/nannndev/eay-workspace/releases/download/v0.9.1/EAY.Workspace_0.9.1_aarch64.dmg',
-      },
-      {
-        label: 'macOS',
-        meta: 'Intel',
-        href: 'https://github.com/nannndev/eay-workspace/releases/download/v0.9.1/EAY.Workspace_0.9.1_x64.dmg',
-      },
-      {
-        label: 'Windows',
-        meta: 'x64',
-        href: 'https://github.com/nannndev/eay-workspace/releases/download/v0.9.1/EAY.Workspace_0.9.1_x64-setup.exe',
-      },
-      {
-        label: 'Linux',
-        meta: 'AppImage',
-        href: 'https://github.com/nannndev/eay-workspace/releases/download/v0.9.1/EAY.Workspace_0.9.1_amd64.AppImage',
-      },
-    ],
     screenshots: [
-      {
-        label: 'Chat',
-        caption: 'Multi-model chat with live tool execution and reasoning trace.',
-        dark: '/products/workspace-chat-dark.png',
-        light: '/products/workspace-chat-light.png',
-      },
       {
         label: 'Tasks',
         caption: 'Kanban board synced with isolated git worktrees and GitHub issues.',
@@ -137,6 +111,12 @@ export const PRODUCTS: Product[] = [
         dark: '/products/workspace-routing-dark.png',
         light: '/products/workspace-routing-light.png',
       },
+      {
+        label: 'Chat',
+        caption: 'Multi-model chat with live tool execution and reasoning trace.',
+        dark: '/products/workspace-chat-dark.png',
+        light: '/products/workspace-chat-light.png',
+      },
     ],
   },
   {
@@ -145,42 +125,37 @@ export const PRODUCTS: Product[] = [
     role: 'Local AI runtime',
     category: 'ai',
     stack: 'Rust · Axum',
-    version: 'v0.18.1',
     summary: 'Single Rust daemon unifying every AI subscription and API key behind localhost:20129.',
     points: [
       'OpenAI, Anthropic, and Responses protocols with automatic failover',
       'Project Cortex index across 35+ languages and built-in MCP host',
-      'Encrypted local credential store with per-key budgets and approvals',
+      'Encrypted credentials, per-key budgets, usage per app, and signed updates',
     ],
     repo: `${ORG_URL}/eay-core`,
-    releasesUrl: 'https://github.com/Eay-Core/eay-core/releases/latest',
-    liveUrl: { label: 'Docs', href: 'https://eay-core.github.io/eay-core/' },
-    downloads: [
-      {
-        label: 'macOS',
-        meta: 'Universal',
-        href: 'https://github.com/Eay-Core/eay-core/releases/latest/download/eay-gateway-universal-apple-darwin',
-      },
-      {
-        label: 'Windows',
-        meta: 'x64',
-        href: 'https://github.com/Eay-Core/eay-core/releases/latest/download/eay-gateway-x86_64-pc-windows-msvc.exe',
-      },
-      {
-        label: 'Linux',
-        meta: 'x64 musl',
-        href: 'https://github.com/Eay-Core/eay-core/releases/latest/download/eay-gateway-x86_64-unknown-linux-musl',
-      },
-      {
-        label: 'Linux',
-        meta: 'ARM64',
-        href: 'https://github.com/Eay-Core/eay-core/releases/latest/download/eay-gateway-aarch64-unknown-linux-musl',
-      },
-    ],
+    liveUrl: { label: 'Docs', href: DOCS_URL },
     snippet: {
       label: 'Point any SDK at localhost',
       code: `export ANTHROPIC_BASE_URL="${GATEWAY_URL}"
 export OPENAI_BASE_URL="${GATEWAY_URL}/v1"`,
+    },
+  },
+  {
+    id: 'notch',
+    name: 'eay-notch',
+    role: 'Agentic notch',
+    category: 'ai',
+    stack: 'Rust · eayui',
+    summary: 'Watch, approve, and delegate agent work from the notch on macOS and Windows.',
+    points: [
+      'Approve tool calls and answer agent questions without switching apps',
+      'Usage, cost, and subscription limits for Claude and Codex at a glance',
+      'File shelf, clipboard history, quick tools, and focus sessions',
+    ],
+    repo: `${ORG_URL}/eay-notch`,
+    mark: '/products/eay-notch-mark.svg',
+    snippet: {
+      label: 'Install on macOS',
+      code: 'brew install --cask nannndev/tap/eay-notch',
     },
   },
   {
@@ -222,20 +197,19 @@ export OPENAI_BASE_URL="${GATEWAY_URL}/v1"`,
     role: 'Rust GPU UI framework',
     category: 'rust',
     stack: 'Rust · wgpu',
-    version: 'v0.20.0',
     summary: 'Native desktop and WebAssembly UI rendered on the GPU. Zero webviews.',
     points: [
-      '169 components, 1,064 icons, and a declarative ui! macro',
+      `${EAYUI_FACTS.components} components, ${EAYUI_FACTS.icons} icons, and a declarative ui! macro`,
       'Metal, Vulkan, DX12, WebGPU, and WebGL2 via wgpu + taffy',
       'Bundled Inter and JetBrains Mono with RTL support',
     ],
     repo: `${ORG_URL}/eayui`,
-    liveUrl: { label: 'WASM Demo', href: 'https://eay-core.github.io/eayui/' },
+    liveUrl: { label: 'Live demo', href: 'https://eay-core.github.io/eayui/' },
     mark: '/products/eayui-mark.png',
     snippet: {
       label: 'Cargo.toml',
       code: `[dependencies]
-eayui = "0.20"`,
+eayui = "${EAYUI_VERSION.match(/\d+\.\d+/)?.[0]}"`,
     },
   },
   {
@@ -244,33 +218,14 @@ eayui = "0.20"`,
     role: 'Storage cleaner',
     category: 'rust',
     stack: 'Rust · eayui',
-    version: 'v0.1.1',
     summary: 'Native cache cleaner, deduplicator, and AI file organizer built on eayui.',
     points: [
-      'Fast disk scans for build caches and duplicate files',
+      'Finds build caches and duplicates, and shows which folders grew',
       'Reviewable ActionPlan proposals before anything moves',
       'GPU-rendered desktop app with zero webview overhead',
     ],
     repo: `${ORG_URL}/eay-sweep`,
-    releasesUrl: 'https://github.com/Eay-Core/eay-sweep/releases/latest',
     mark: '/products/eay-sweep-mark.png',
-    downloads: [
-      {
-        label: 'macOS',
-        meta: 'Apple Silicon',
-        href: 'https://github.com/Eay-Core/eay-sweep/releases/download/v0.1.1/eay-sweep-v0.1.1-macos-arm64.zip',
-      },
-      {
-        label: 'Windows',
-        meta: 'x64',
-        href: 'https://github.com/Eay-Core/eay-sweep/releases/download/v0.1.1/eay-sweep-v0.1.1-windows-x64.zip',
-      },
-      {
-        label: 'Linux',
-        meta: 'x64',
-        href: 'https://github.com/Eay-Core/eay-sweep/releases/download/v0.1.1/eay-sweep-v0.1.1-linux-x64.tar.gz',
-      },
-    ],
   },
   {
     id: 'scraper',
@@ -301,6 +256,16 @@ eayui = "0.20"`,
     repo: `${ORG_URL}/eay-scrapy`,
   },
 ];
+
+export const PRODUCTS: Product[] = PRODUCT_COPY.map((product) => {
+  const { version, downloads } = releaseData[product.id];
+  return {
+    ...product,
+    version: version ?? undefined,
+    downloads: downloads.length > 0 ? downloads : undefined,
+    releasesUrl: downloads.length > 0 ? `${product.repo}/releases/latest` : undefined,
+  };
+});
 
 export type CapabilityId = 'routing' | 'protocols' | 'agents' | 'workspaces' | 'security';
 
@@ -366,7 +331,7 @@ claude`,
       'Attach progressive SKILL.md capabilities on demand without bloating prompts. Agents can delegate parallel subagents, pause mid-run with structured questions via eay_ask_user, and coordinate in shared team threads.',
     bullets: [
       'Auto-discoverable skills (x-eay-skills: *) with @skill and /skill mentions',
-      'Adaptive tool-loop guard with stuck-loop detection and context compaction',
+      'Agents can search, create and install skills, with your approval',
       'Named agent profiles (agent/<name>) and multi-agent teams (x-eay-team)',
     ],
     snippetLabel: 'Invoke an agent team with skills enabled',
@@ -403,7 +368,7 @@ claude`,
     summary:
       'Every credential stays on your machine encrypted with AES-256-GCM. Issue virtual keys with strict provider allowlists, rate limits, USD budgets, secret redaction and manual tool approval gates.',
     bullets: [
-      'Binds strictly to 127.0.0.1 with DNS-rebinding Host validation',
+      'Binds to 127.0.0.1 by default; admin token required beyond this machine',
       'Per-key rate_limit_per_min, max_tokens_budget and max_cost_usd caps',
       'Approval gates (manual or manual_for_writes) before sensitive tools run',
     ],
@@ -504,22 +469,29 @@ export const INSTALL_METHODS: { id: InstallMethodId; label: string; note: string
   {
     id: 'homebrew',
     label: 'Homebrew',
-    note: 'macOS background service.',
+    note: 'Background service on macOS and Linux x64.',
     code: `brew install nannndev/tap/eay-gateway
 brew services start eay-gateway`,
   },
   {
     id: 'binary',
     label: 'Binary',
-    note: 'Direct static executable.',
-    code: `eay-gateway service install`,
+    note: 'Save the download as ~/.eay-gateway/bin/eay-gateway so every EAY app finds it.',
+    code: `cd ~/.eay-gateway/bin
+chmod +x eay-gateway
+./eay-gateway service install
+
+# Later: signed in-place update
+./eay-gateway update`,
   },
   {
     id: 'docker',
     label: 'Docker',
-    note: 'Home server or NAS.',
+    note: 'Home server or NAS. Send the token as x-admin-token when you connect providers.',
     code: `docker run -d -p 127.0.0.1:20129:20129 \\
-  -v eay-data:/data ghcr.io/eay-core/eay-core:latest`,
+  -v eay-data:/data \\
+  -e EAY_GATEWAY_ADMIN_TOKEN=change-me \\
+  ghcr.io/eay-core/eay-core:latest`,
   },
 ];
 
