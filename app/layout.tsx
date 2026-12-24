@@ -2,12 +2,12 @@ import type { Metadata, Viewport } from 'next';
 import { GeistSans } from 'geist/font/sans';
 import { GeistMono } from 'geist/font/mono';
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
+import { PRODUCTS } from '@/lib/content';
 import { DEFAULT_THEME, THEME_STORAGE_KEY } from '@/lib/theme';
 import './globals.css';
 
 const SITE_URL = 'https://eay-core.github.io';
-const DESCRIPTION =
-  'Local-first AI runtime and open-source developer tools: eay-core, eay-workspace, eay-code, eay-battle, eayui, eay-sweep, eay-engine-scraper, and eay-scrapy.';
+const DESCRIPTION = `Local-first AI runtime and open-source developer tools: ${PRODUCTS.map((p) => p.name).join(', ')}.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -26,8 +26,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f8f7f4' },
-    { media: '(prefers-color-scheme: dark)', color: '#090b0f' },
+    { media: '(prefers-color-scheme: light)', color: '#fafaf9' },
+    { media: '(prefers-color-scheme: dark)', color: '#0b0b0c' },
   ],
 };
 

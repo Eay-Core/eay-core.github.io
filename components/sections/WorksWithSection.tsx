@@ -1,149 +1,91 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { motion } from 'motion/react';
-import { Check } from '@phosphor-icons/react';
+import { useState } from 'react';
+import { Tabs } from '@/components/Tabs';
 import { PROVIDERS, WORKS_WITH, type ProviderCategory } from '@/lib/content';
 
-type FilterTab = 'all' | ProviderCategory;
-
-const TABS: { id: FilterTab; label: string }[] = [
-  { id: 'all', label: 'All providers' },
+const TABS: { id: ProviderCategory; label: string }[] = [
   { id: 'oauth', label: 'Subscriptions' },
-  { id: 'api', label: 'API & Local' },
-  { id: 'media', label: 'Search & Media' },
+  { id: 'api', label: 'API keys and local' },
+  { id: 'media', label: 'Search and media' },
 ];
 
 export function WorksWithSection() {
-  const [filter, setFilter] = useState<FilterTab>('oauth');
+  const [category, setCategory] = useState<ProviderCategory>('oauth');
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  const visibleProviders = useMemo(
-    () => (filter === 'all' ? PROVIDERS : PROVIDERS.filter((p) => p.category === filter)),
-    [filter]
-  );
-
-  const copyAlias = async (id: string, alias: string) => {
+  const copyModelId = async (id: string, alias: string) => {
     try {
       await navigator.clipboard.writeText(`${alias}/auto`);
       setCopiedId(id);
       setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 1300);
     } catch {
-      // Ignore clipboard failures in restricted contexts.
+      // Clipboard blocked: the id stays visible next to the name.
     }
   };
 
   return (
-    <section
-      id="providers"
-      aria-label="Works with and supported providers"
-      className="scroll-mt-20 border-y border-line bg-surface"
-    >
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-16">
-        {/* Compatible clients strip (logos only per design-taste-frontend logo wall discipline) */}
-        <p className="text-center text-sm text-muted">
-          Works unchanged with the tools you already use
-        </p>
-        <ul className="mt-6 grid grid-cols-5 gap-x-4 gap-y-5 sm:grid-cols-10">
-          {WORKS_WITH.map((t) => (
-            <li key={t.name} className="flex flex-col items-center">
+    <section id="providers" className="section">
+      <h2 className="section-title max-w-[17ch]">Bring what you already pay for.</h2>
+      <p className="section-lead">
+        19 subscription logins and 70+ providers behind one address. Pick one to copy its model id.
+      </p>
+
+      <Tabs
+        items={TABS}
+        value={category}
+        onChange={setCategory}
+        label="Provider type"
+        className="mt-12 border-b border-line"
+      />
+
+      {/* Fixed minimum height so switching tabs does not move the page. */}
+      <ul className="mt-4 grid content-start gap-x-12 sm:grid-cols-2 lg:min-h-[440px] lg:grid-cols-3">
+        {PROVIDERS.filter((p) => p.category === category).map((provider) => (
+          <li key={provider.id}>
+            <button
+              type="button"
+              onClick={() => copyModelId(provider.id, provider.alias)}
+              className="group flex w-full cursor-pointer items-center gap-3.5 border-b border-line/70 py-3.5 text-left transition-colors duration-200 hover:border-faint"
+            >
+              <img
+                src={provider.icon}
+                alt=""
+                width={24}
+                height={24}
+                loading="lazy"
+                className="h-6 w-6 shrink-0 rounded-md bg-white object-contain p-0.5"
+              />
+              <span className="flex-1 truncate text-[15px]">{provider.name}</span>
               <span
-                title={t.name}
-                className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/95 ring-1 ring-line transition hover:-translate-y-0.5"
+                className={`font-mono text-xs transition-colors duration-200 ${
+                  copiedId === provider.id ? 'text-ok' : 'text-faint group-hover:text-ink'
+                }`}
               >
-                <img
-                  src={t.icon}
-                  alt={t.name}
-                  width={28}
-                  height={28}
-                  className="h-7 w-7 rounded-md"
-                  loading="lazy"
-                />
+                {copiedId === provider.id ? 'copied' : `${provider.alias}/auto`}
               </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-16 flex flex-col gap-7 lg:flex-row lg:items-center lg:justify-between">
+        <p className="text-muted">Works unchanged with your tools</p>
+        <ul className="flex flex-wrap gap-4">
+          {WORKS_WITH.map((tool) => (
+            <li key={tool.name}>
+              <img
+                src={tool.icon}
+                alt={tool.name}
+                title={tool.name}
+                width={36}
+                height={36}
+                loading="lazy"
+                className="h-9 w-9 rounded-[10px] bg-white object-contain p-1"
+              />
             </li>
           ))}
         </ul>
-
-        {/* Real eay-core providers showcase */}
-        <div className="mt-12 border-t border-line pt-10">
-          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                19 subscription logins &amp; 70+ providers
-              </h2>
-            </div>
-
-            <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Filter providers">
-              {TABS.map((tab) => {
-                const active = filter === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setFilter(tab.id)}
-                    className={`theme-pill relative cursor-pointer border border-line px-3 py-1.5 font-mono text-[11px] transition-colors ${
-                      active ? 'border-accent text-accent-ink font-medium' : 'bg-bg text-muted hover:text-ink'
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="provider-filter-pill"
-                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                        className="theme-pill absolute inset-0 bg-accent"
-                      />
-                    )}
-                    <span className="relative z-10">{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <ul className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-            {visibleProviders.map((provider) => {
-              const isCopied = copiedId === provider.id;
-              return (
-                <li key={provider.id}>
-                  <button
-                    type="button"
-                    onClick={() => copyAlias(provider.id, provider.alias)}
-                    title={`Copy ${provider.alias}/auto`}
-                    className="theme-card flex w-full min-w-0 cursor-pointer items-center gap-2.5 border border-line bg-bg/80 px-2.5 py-2 text-left transition hover:-translate-y-0.5 hover:border-accent/50 active:scale-[0.98]"
-                  >
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/95 ring-1 ring-line/60">
-                      <img
-                        src={provider.icon}
-                        alt={provider.name}
-                        width={20}
-                        height={20}
-                        className="h-5 w-5 rounded-xs object-contain"
-                        loading="lazy"
-                      />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate text-xs font-medium text-ink">{provider.name}</div>
-                      <div className="flex items-center gap-1 truncate font-mono text-[10px] text-faint">
-                        {isCopied ? (
-                          <span className="inline-flex items-center gap-1" style={{ color: 'var(--color-ok)' }}>
-                            <Check size={10} weight="bold" /> Copied {provider.alias}/auto
-                          </span>
-                        ) : (
-                          <span>{provider.alias}/*</span>
-                        )}
-                      </div>
-                    </div>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-
-          <p className="mt-4 text-right font-mono text-[11px] text-faint">
-            Showing {visibleProviders.length} featured providers · plus custom OpenAI-compatible &amp; self-hosted endpoints
-          </p>
-        </div>
       </div>
     </section>
   );

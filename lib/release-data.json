@@ -1,0 +1,119 @@
+{
+  "workspace": {
+    "version": "v0.10.0",
+    "downloads": [
+      {
+        "label": "macOS",
+        "meta": "Apple Silicon",
+        "href": "https://github.com/nannndev/eay-workspace/releases/download/v0.10.0/EAY.Workspace_0.10.0_aarch64.dmg"
+      },
+      {
+        "label": "macOS",
+        "meta": "Intel",
+        "href": "https://github.com/nannndev/eay-workspace/releases/download/v0.10.0/EAY.Workspace_0.10.0_x64.dmg"
+      },
+      {
+        "label": "Windows",
+        "meta": "x64",
+        "href": "https://github.com/nannndev/eay-workspace/releases/download/v0.10.0/EAY.Workspace_0.10.0_x64-setup.exe"
+      },
+      {
+        "label": "Linux",
+        "meta": "AppImage",
+        "href": "https://github.com/nannndev/eay-workspace/releases/download/v0.10.0/EAY.Workspace_0.10.0_amd64.AppImage"
+      }
+    ],
+    "facts": {}
+  },
+  "core": {
+    "version": "v0.20.0",
+    "downloads": [
+      {
+        "label": "macOS",
+        "meta": "Universal",
+        "href": "https://github.com/Eay-Core/eay-core/releases/download/v0.20.0/eay-gateway-universal-apple-darwin"
+      },
+      {
+        "label": "Windows",
+        "meta": "x64",
+        "href": "https://github.com/Eay-Core/eay-core/releases/download/v0.20.0/eay-gateway-x86_64-pc-windows-msvc.exe"
+      },
+      {
+        "label": "Linux",
+        "meta": "x64 musl",
+        "href": "https://github.com/Eay-Core/eay-core/releases/download/v0.20.0/eay-gateway-x86_64-unknown-linux-musl"
+      },
+      {
+        "label": "Linux",
+        "meta": "ARM64",
+        "href": "https://github.com/Eay-Core/eay-core/releases/download/v0.20.0/eay-gateway-aarch64-unknown-linux-musl"
+      }
+    ],
+    "facts": {}
+  },
+  "notch": {
+    "version": "v0.4.0",
+    "downloads": [
+      {
+        "label": "macOS",
+        "meta": "Apple Silicon",
+        "href": "https://github.com/Eay-Core/eay-notch/releases/download/v0.4.0/eay-notch-v0.4.0-macos-arm64.zip"
+      },
+      {
+        "label": "Windows",
+        "meta": "x64",
+        "href": "https://github.com/Eay-Core/eay-notch/releases/download/v0.4.0/eay-notch-v0.4.0-windows-x64.zip"
+      }
+    ],
+    "facts": {}
+  },
+  "code": {
+    "version": null,
+    "downloads": [],
+    "facts": {}
+  },
+  "battle": {
+    "version": null,
+    "downloads": [],
+    "facts": {}
+  },
+  "eayui": {
+    "version": "v0.24.0",
+    "downloads": [],
+    "facts": {
+      "components": "173",
+      "icons": "1,064"
+    }
+  },
+  "sweep": {
+    "version": "v0.4.0",
+    "downloads": [
+      {
+        "label": "macOS",
+        "meta": "Apple Silicon",
+        "href": "https://github.com/Eay-Core/eay-sweep/releases/download/v0.4.0/eay-sweep-v0.4.0-macos-arm64.zip"
+      },
+      {
+        "label": "Windows",
+        "meta": "x64",
+        "href": "https://github.com/Eay-Core/eay-sweep/releases/download/v0.4.0/eay-sweep-v0.4.0-windows-x64-setup.exe"
+      },
+      {
+        "label": "Linux",
+        "meta": "x64",
+        "href": "https://github.com/Eay-Core/eay-sweep/releases/download/v0.4.0/eay-sweep-v0.4.0-linux-x64.tar.gz"
+      }
+    ],
+    "facts": {}
+  },
+  "scraper": {
+    "version": null,
+    "downloads": [],
+    "facts": {}
+  },
+  "scrapy": {
+    "version": null,
+    "downloads": [],
+    "facts": {}
+  }
+}

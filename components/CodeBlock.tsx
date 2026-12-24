@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Check, Copy } from '@phosphor-icons/react/dist/ssr';
 
-export function CodeBlock({ code, label }: { code: string; label?: string }) {
+export function CodeBlock({ code, label }: { code: string; label: string }) {
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {
@@ -17,29 +17,19 @@ export function CodeBlock({ code, label }: { code: string; label?: string }) {
   };
 
   return (
-    <div className="theme-card group relative min-w-0 max-w-full overflow-hidden border border-line bg-raised">
-      <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-2">
-        <span className="truncate font-mono text-[11px] text-faint">{label || 'shell'}</span>
+    <div className="min-w-0 rounded-xl bg-surface ring-1 ring-inset ring-line">
+      <div className="flex items-center justify-between gap-3 pl-5 pr-2.5 pt-2.5">
+        <span className="truncate text-xs text-faint">{label}</span>
         <button
           type="button"
           onClick={copy}
           aria-label={copied ? 'Copied' : 'Copy code'}
-          className="theme-pill inline-flex cursor-pointer items-center gap-1 border border-line bg-surface px-2 py-0.5 font-mono text-[10.5px] text-muted transition hover:text-ink active:scale-95"
+          className="cursor-pointer rounded-md p-2 text-faint transition-colors duration-200 hover:bg-raised hover:text-ink"
         >
-          {copied ? (
-            <>
-              <Check size={12} weight="bold" style={{ color: 'var(--color-ok)' }} />
-              <span>Copied</span>
-            </>
-          ) : (
-            <>
-              <Copy size={12} />
-              <span>Copy</span>
-            </>
-          )}
+          {copied ? <Check size={15} className="text-ok" /> : <Copy size={15} />}
         </button>
       </div>
-      <pre className="overflow-x-auto px-4 py-3.5 font-mono text-[12.5px] leading-relaxed text-ink">
+      <pre className="overflow-x-auto px-5 pb-5 pt-1.5 font-mono text-[12.5px] leading-[1.75] text-ink/90">
         <code>{code}</code>
       </pre>
     </div>
